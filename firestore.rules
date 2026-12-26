@@ -1,0 +1,415 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - settings/branding: { logoDataUrl: string (<=200000, '' or safe data:image/https URL), updatedAt: timestamp == request.time }
+// - settings/signatory: { directorName: string (<=120), directorTitle: string (1..150), updatedAt: timestamp == request.time } (admin-only)
+// - agency_roster/{matricule}: { matricule: string (^[A-Za-z0-9_-]{1,32}$), fullName: string (<=120), jobTitle: string (<=200), adminStructure: string (<=150), hireDate?: valid calendar YYYY-MM-DD|'', authorizedEmail?: lowercase email|'' (<=254), updatedAt: timestamp == request.time }
+// - matricule_claims/{matricule}: { matricule: string (^[A-Za-z0-9_-]{1,32}$), ownerId: string (immutable), createdAt: timestamp == request.time }
+// - employees_directory/{uid}: { ownerId: immutable (== uid), matricule: ^[A-Za-z0-9_-]{1,32}$, fullName, jobTitle, adminStructure, socialSecurityNo?: ^[0-9A-Za-z -]{0,32}$, hireDate?: valid calendar YYYY-MM-DD|'', empAddress?: <=200, empPhone?: <=32, updatedAt: timestamp == request.time, lastRequestAt?: timestamp, lastRequestId?: ^[A-Za-z0-9]{15,64}$ }
+// - hr_requests/{requestId} (ID ^[A-Za-z0-9]{15,64}$): { ownerId, matricule, fullName, jobTitle, adminStructure, socialSecurityNo?, hireDate?, empAddress?, empPhone?, docType: enum(9), certPurpose?, leaveSubType?, leaveDuration?, dateFrom?, dateTo?, absenceType?, absDateOut?, absTimeOut?, absDateIn?, absTimeIn?, targetMonth?, notes?, status: enum(4), adminReply? (admin-only), refNumber? (admin-only), createdAt: timestamp == request.time }
+
+// Access Matrix:
+// - settings/branding -> get: verified user; list/create/update/delete: admin
+// - settings/signatory -> get/list/create/update/delete: admin
+// - agency_roster/{matricule} -> get: admin or verified user matching authorizedEmail (case-insensitive); list/create/update/delete: admin
+// - matricule_claims/{matricule} -> get: admin or owner (resource != null); list: admin; create: verified user atomically with employees_directory/{uid} + fail-closed roster match, OR admin atomically reassigning matricule; update: denied; delete: admin atomically with profile delete/reassignment
+// - employees_directory/{uid} -> get: admin or owner(uid); list: admin or owner; create: verified user (uid == auth.uid, fail-closed agency_roster match + authoritative field match, atomic matricule_claims lock); update: admin (atomic claim sync if matricule changes, immutable ownerId/lastRequestAt/lastRequestId) or owner (roster-verified, syncs roster identity fields + empAddress/empPhone/updatedAt/lastRequestAt/lastRequestId with coupled 10s cooldown); delete: admin
+// - hr_requests/{requestId} -> get/list: admin or owner (resource != null on get); create: verified user (ID 15..64, fail-closed agency_roster re-verification, matches locked employees_directory identity & contact fields, matches matricule_claims, single-request-per-batch via lastRequestId + 10s cooldown, docType-clean fields, valid date ordering, status == 'قيد المعالجة', no adminReply/refNumber); update: admin (only status/refNumber/adminReply); delete: admin or owner while status == 'قيد المعالجة' (resource != null)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isAuthenticated()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('firebase', {}).get('sign_in_provider', '') != 'anonymous';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.get('email', '').lower() == 'samadoinps1988@gmail.com';
+    }
+
+    function isOwner(ownerId) {
+      return isVerifiedUser() && request.auth.uid == ownerId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalSsn(data, field) {
+      return !(field in data)
+        || (data[field] is string && data[field].matches('^[0-9A-Za-z -]{0,32}$'));
+    }
+
+    function isValidOptionalDate(data, field) {
+      return !(field in data)
+        || (data[field] is string
+          && (data[field] == ''
+            || data[field].matches('^(19|20)[0-9]{2}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])$|^(19|20)[0-9]{2}-(0[469]|11)-(0[1-9]|[12][0-9]|30)$|^(19|20)[0-9]{2}-02-(0[1-9]|1[0-9]|2[0-8])$|^((19|20)(0[48]|[2468][048]|[13579][26])|2000)-02-29$')));
+    }
+
+    function isValidOptionalTime(data, field) {
+      return !(field in data)
+        || (data[field] is string
+          && (data[field] == '' || data[field].matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')));
+    }
+
+    function isValidOptionalEmail(data, field) {
+      return !(field in data)
+        || (data[field] is string
+          && data[field].size() <= 254
+          && (data[field] == ''
+            || (data[field] == data[field].lower()
+              && data[field].matches('^[a-z0-9]([a-z0-9._%+-]*[a-z0-9])?@([a-z0-9]([a-z0-9-]*[a-z0-9])?[.])+[a-z]{2,}$'))));
+    }
+
+    function isValidLogoUrl(val) {
+      return val is string
+        && val.size() <= 200000
+        && (
+          val == ''
+          || val.matches('^data:image/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$')
+          || val.matches('^https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~:/?#@!$&()*+,;=%-]*)?$')
+        );
+    }
+
+    function isValidBranding(data) {
+      return data.keys().hasAll(['logoDataUrl', 'updatedAt'])
+        && data.keys().hasOnly(['logoDataUrl', 'updatedAt'])
+        && isValidLogoUrl(data.logoDataUrl)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSignatory(data) {
+      return data.keys().hasAll(['directorName', 'directorTitle', 'updatedAt'])
+        && data.keys().hasOnly(['directorName', 'directorTitle', 'updatedAt'])
+        && data.directorName is string && data.directorName.size() <= 120
+        && data.directorTitle is string && data.directorTitle.size() > 0 && data.directorTitle.size() <= 150
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRosterEntry(data) {
+      return data.keys().hasAll(['matricule', 'fullName', 'jobTitle', 'adminStructure', 'updatedAt'])
+        && data.keys().hasOnly(['matricule', 'fullName', 'jobTitle', 'adminStructure', 'hireDate', 'authorizedEmail', 'updatedAt'])
+        && data.matricule is string && data.matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+        && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
+        && data.jobTitle is string && data.jobTitle.size() > 0 && data.jobTitle.size() <= 200
+        && data.adminStructure is string && data.adminStructure.size() > 0 && data.adminStructure.size() <= 150
+        && isValidOptionalDate(data, 'hireDate')
+        && isValidOptionalEmail(data, 'authorizedEmail')
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatriculeClaim(data) {
+      return data.keys().hasAll(['matricule', 'ownerId', 'createdAt'])
+        && data.keys().hasOnly(['matricule', 'ownerId', 'createdAt'])
+        && data.matricule is string && data.matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // Fail-closed: employee must exist in admin-managed agency_roster with a matching verified email.
+    function isAllowedByRoster(matricule) {
+      return exists(/databases/$(database)/documents/agency_roster/$(matricule))
+        && get(/databases/$(database)/documents/agency_roster/$(matricule)).data.get('authorizedEmail', '') != ''
+        && get(/databases/$(database)/documents/agency_roster/$(matricule)).data.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower();
+    }
+
+    function matchesRosterFields(data) {
+      return data.fullName == get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.fullName
+        && data.jobTitle == get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.jobTitle
+        && data.adminStructure == get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.adminStructure
+        && (
+          get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.get('hireDate', '') == ''
+          || data.get('hireDate', '') == get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.get('hireDate', '')
+        );
+    }
+
+    function isValidEmployee(data) {
+      return data.keys().hasAll(['ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure',
+          'socialSecurityNo', 'hireDate', 'empAddress', 'empPhone',
+          'updatedAt', 'lastRequestAt', 'lastRequestId'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.matricule is string && data.matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+        && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
+        && data.jobTitle is string && data.jobTitle.size() > 0 && data.jobTitle.size() <= 200
+        && data.adminStructure is string && data.adminStructure.size() > 0 && data.adminStructure.size() <= 150
+        && isValidOptionalSsn(data, 'socialSecurityNo')
+        && isValidOptionalDate(data, 'hireDate')
+        && isOptionalString(data, 'empAddress', 200)
+        && isOptionalString(data, 'empPhone', 32)
+        && data.updatedAt is timestamp
+        && (!('lastRequestAt' in data) || data.lastRequestAt is timestamp)
+        && (!('lastRequestId' in data) || (data.lastRequestId is string && data.lastRequestId.matches('^[A-Za-z0-9]{15,64}$')));
+    }
+
+    function isValidDocType(val) {
+      return val is string && val in [
+        "طلب شهادة عمل (Demande d'attestation de travail)",
+        "طلب عطلة (Demande de congé)",
+        "سند عطلة خاصة / تعويضية",
+        "رخصة غياب (Autorisation d'absence)",
+        "كشف الراتب الشهري (Fiche de paie mensuelle)",
+        "كشف الراتب السنوي (Relevé annuel)",
+        "شهادة الأجر (ATS - CNAS)",
+        "شهادة استئناف العمل (DRT)",
+        "استفسار حول الراتب (Réclamation de paie)"
+      ];
+    }
+
+    function isCleanDocTypeFields(data) {
+      return (data.docType == "طلب شهادة عمل (Demande d'attestation de travail)" || data.get('certPurpose', '') == '')
+        && (data.docType in ["طلب عطلة (Demande de congé)", "سند عطلة خاصة / تعويضية"]
+          || (data.get('leaveSubType', '') == '' && data.get('leaveDuration', '') == '' && data.get('dateTo', '') == ''))
+        && (data.docType in ["طلب عطلة (Demande de congé)", "سند عطلة خاصة / تعويضية", "شهادة استئناف العمل (DRT)"]
+          || data.get('dateFrom', '') == '')
+        && (data.docType == "رخصة غياب (Autorisation d'absence)"
+          || (data.get('absenceType', '') == '' && data.get('absDateOut', '') == '' && data.get('absTimeOut', '') == '' && data.get('absDateIn', '') == '' && data.get('absTimeIn', '') == ''))
+        && (data.docType in [
+            "كشف الراتب الشهري (Fiche de paie mensuelle)",
+            "كشف الراتب السنوي (Relevé annuel)",
+            "شهادة الأجر (ATS - CNAS)",
+            "استفسار حول الراتب (Réclamation de paie)"
+          ] || data.get('targetMonth', '') == '');
+    }
+
+    function isValidHrRequest(data) {
+      return data.keys().hasAll(['ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure', 'docType', 'status', 'createdAt'])
+        && data.keys().hasOnly([
+          'ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure',
+          'socialSecurityNo', 'hireDate', 'empAddress', 'empPhone',
+          'docType', 'certPurpose', 'leaveSubType', 'leaveDuration',
+          'dateFrom', 'dateTo', 'absenceType', 'absDateOut', 'absTimeOut',
+          'absDateIn', 'absTimeIn', 'targetMonth', 'notes', 'status',
+          'adminReply', 'refNumber', 'createdAt'
+        ])
+        && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
+        && data.matricule is string && data.matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+        && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
+        && data.jobTitle is string && data.jobTitle.size() > 0 && data.jobTitle.size() <= 200
+        && data.adminStructure is string && data.adminStructure.size() > 0 && data.adminStructure.size() <= 150
+        && isValidDocType(data.docType)
+        && data.status is string && data.status in ['قيد المعالجة', 'تمت الطباعة والجاهزية', 'تمت المعالجة والرد', 'مرفوض']
+        && data.createdAt is timestamp
+        && isValidOptionalSsn(data, 'socialSecurityNo')
+        && isValidOptionalDate(data, 'hireDate')
+        && isOptionalString(data, 'empAddress', 200)
+        && isOptionalString(data, 'empPhone', 32)
+        && isOptionalString(data, 'certPurpose', 300)
+        && (!('leaveSubType' in data) || (data.leaveSubType is string && data.leaveSubType in ['', 'سنوية', 'عطلة خاصة', 'عطلة تعويضية', 'عطلة مرضية']))
+        && isOptionalString(data, 'leaveDuration', 60)
+        && isValidOptionalDate(data, 'dateFrom')
+        && isValidOptionalDate(data, 'dateTo')
+        && (!('dateFrom' in data) || !('dateTo' in data) || data.dateFrom == '' || data.dateTo == '' || data.dateTo >= data.dateFrom)
+        && (!('absenceType' in data) || (data.absenceType is string && data.absenceType in ['', 'غياب أثناء أوقات العمل', 'غياب يوم كامل']))
+        && isValidOptionalDate(data, 'absDateOut')
+        && isValidOptionalTime(data, 'absTimeOut')
+        && isValidOptionalDate(data, 'absDateIn')
+        && isValidOptionalTime(data, 'absTimeIn')
+        && (!('absDateOut' in data) || !('absDateIn' in data) || data.absDateOut == '' || data.absDateIn == '' || data.absDateIn >= data.absDateOut)
+        && isOptionalString(data, 'targetMonth', 60)
+        && isOptionalString(data, 'notes', 2000)
+        && isOptionalString(data, 'adminReply', 2000)
+        && isOptionalString(data, 'refNumber', 80)
+        && isCleanDocTypeFields(data);
+    }
+
+    function isValidEmployeeCreate(uid, data) {
+      return isVerifiedUser()
+        && uid == request.auth.uid
+        && uid.matches('^[A-Za-z0-9_-]{1,128}$')
+        && isValidEmployee(data)
+        && data.ownerId == request.auth.uid
+        && data.updatedAt == request.time
+        && (!('lastRequestId' in data) || 'lastRequestAt' in data)
+        && (!('lastRequestAt' in data) || (data.lastRequestAt == request.time && 'lastRequestId' in data))
+        && isAllowedByRoster(data.matricule)
+        && matchesRosterFields(data)
+        && !exists(/databases/$(database)/documents/matricule_claims/$(data.matricule))
+        && existsAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule))
+        && getAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidEmployeeOwnerUpdate(uid, data) {
+      return isOwner(uid)
+        && isValidEmployee(data)
+        && areImmutableFieldsUnchanged(['ownerId', 'matricule', 'socialSecurityNo'])
+        && data.diff(resource.data).affectedKeys().hasOnly([
+          'fullName', 'jobTitle', 'adminStructure', 'hireDate',
+          'empAddress', 'empPhone', 'updatedAt', 'lastRequestAt', 'lastRequestId'
+        ])
+        && data.updatedAt == request.time
+        && isAllowedByRoster(data.matricule)
+        && matchesRosterFields(data)
+        && (
+          get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.get('hireDate', '') != ''
+          || areImmutableFieldsUnchanged(['hireDate'])
+        )
+        && (
+          !data.diff(resource.data).affectedKeys().hasAny(['lastRequestAt', 'lastRequestId'])
+          || (
+            'lastRequestAt' in data
+            && 'lastRequestId' in data
+            && data.lastRequestAt == request.time
+            && data.lastRequestId != resource.data.get('lastRequestId', '')
+            && (
+              !('lastRequestAt' in resource.data)
+              || request.time >= resource.data.lastRequestAt + duration.value(10, 's')
+            )
+          )
+        );
+    }
+
+    function isValidEmployeeAdminUpdate(uid, data) {
+      return isAdmin()
+        && isValidEmployee(data)
+        && areImmutableFieldsUnchanged(['ownerId', 'lastRequestAt', 'lastRequestId'])
+        && data.updatedAt == request.time
+        && (
+          data.matricule == resource.data.get('matricule', '')
+          || (
+            existsAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule))
+            && getAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule)).data.ownerId == uid
+            && !existsAfter(/databases/$(database)/documents/matricule_claims/$(resource.data.get('matricule', '')))
+          )
+        );
+    }
+
+    function isValidRequestCreate(requestId, data) {
+      return isVerifiedUser()
+        && requestId.matches('^[A-Za-z0-9]{15,64}$')
+        && isValidHrRequest(data)
+        && data.ownerId == request.auth.uid
+        && data.status == 'قيد المعالجة'
+        && !('adminReply' in data)
+        && !('refNumber' in data)
+        && data.createdAt == request.time
+        && isAllowedByRoster(data.matricule)
+        && matchesRosterFields(data)
+        && existsAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.matricule == data.matricule
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.fullName == data.fullName
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.jobTitle == data.jobTitle
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.adminStructure == data.adminStructure
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.get('socialSecurityNo', '') == data.get('socialSecurityNo', '')
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.get('hireDate', '') == data.get('hireDate', '')
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.get('empAddress', '') == data.get('empAddress', '')
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.get('empPhone', '') == data.get('empPhone', '')
+        && 'lastRequestAt' in getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.lastRequestAt == request.time
+        && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.get('lastRequestId', '') == requestId
+        && existsAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule))
+        && getAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule)).data.ownerId == request.auth.uid
+        && (
+          !exists(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
+          || (
+            get(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.get('lastRequestId', '') != requestId
+            && (
+              !('lastRequestAt' in get(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data)
+              || request.time >= get(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.lastRequestAt + duration.value(10, 's')
+            )
+          )
+        );
+    }
+
+    match /settings/{docId} {
+      allow get: if (docId == 'branding' && isVerifiedUser())
+        || (docId == 'signatory' && isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.updatedAt == request.time
+        && (
+          (docId == 'branding' && isValidBranding(request.resource.data))
+          || (docId == 'signatory' && isValidSignatory(request.resource.data))
+        );
+      allow delete: if isAdmin() && docId in ['branding', 'signatory'];
+    }
+
+    match /agency_roster/{matricule} {
+      allow get: if isAdmin()
+        || (
+          isVerifiedUser()
+          && resource != null
+          && resource.data.get('authorizedEmail', '') != ''
+          && resource.data.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower()
+        );
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+        && isValidRosterEntry(request.resource.data)
+        && request.resource.data.matricule == matricule
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    match /matricule_claims/{matricule} {
+      allow get: if isAdmin()
+        || (isVerifiedUser() && resource != null && resource.data.get('ownerId', '') == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if (
+          isVerifiedUser()
+          && matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+          && isValidMatriculeClaim(request.resource.data)
+          && request.resource.data.matricule == matricule
+          && request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.createdAt == request.time
+          && isAllowedByRoster(matricule)
+          && !exists(/databases/$(database)/documents/matricule_claims/$(matricule))
+          && existsAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
+          && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.matricule == matricule
+          && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.ownerId == request.auth.uid
+        )
+        || (
+          isAdmin()
+          && matricule.matches('^[A-Za-z0-9_-]{1,32}$')
+          && isValidMatriculeClaim(request.resource.data)
+          && request.resource.data.matricule == matricule
+          && request.resource.data.createdAt == request.time
+          && !exists(/databases/$(database)/documents/matricule_claims/$(matricule))
+          && existsAfter(/databases/$(database)/documents/employees_directory/$(request.resource.data.ownerId))
+          && getAfter(/databases/$(database)/documents/employees_directory/$(request.resource.data.ownerId)).data.matricule == matricule
+        );
+      allow update: if false;
+      allow delete: if isAdmin()
+        && (
+          resource == null
+          || !existsAfter(/databases/$(database)/documents/employees_directory/$(resource.data.get('ownerId', '')))
+          || getAfter(/databases/$(database)/documents/employees_directory/$(resource.data.get('ownerId', ''))).data.get('matricule', '') != matricule
+        );
+    }
+
+    match /employees_directory/{uid} {
+      allow get: if isAdmin() || isOwner(uid);
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.get('ownerId', '') == request.auth.uid);
+      allow create: if isValidEmployeeCreate(uid, request.resource.data);
+      allow update: if isValidEmployeeAdminUpdate(uid, request.resource.data)
+        || isValidEmployeeOwnerUpdate(uid, request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /hr_requests/{requestId} {
+      allow get: if isAdmin()
+        || (isVerifiedUser() && resource != null && resource.data.get('ownerId', '') == request.auth.uid);
+      allow list: if isAdmin()
+        || (isVerifiedUser() && resource.data.get('ownerId', '') == request.auth.uid);
+      allow create: if isValidRequestCreate(requestId, request.resource.data);
+      allow update: if isAdmin()
+        && isValidHrRequest(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refNumber', 'adminReply']);
+      allow delete: if isAdmin()
+        || (resource != null && isOwner(resource.data.get('ownerId', '')) && resource.data.get('status', '') == 'قيد المعالجة');
+    }
+  }
+}

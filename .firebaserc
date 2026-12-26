@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "default": "neural-ethos-m3zd3",
+    "production": "neural-ethos-m3zd3"
+  }
+}

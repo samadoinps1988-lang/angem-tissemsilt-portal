@@ -1,0 +1,364 @@
+{
+  "entities": {
+    "BrandingSettings": {
+      "title": "BrandingSettings",
+      "description": "إعدادات الشعار الرسمي للوكالة الولائية تيسمسيلت (مستند settings/branding)",
+      "type": "object",
+      "properties": {
+        "logoDataUrl": {
+          "type": "string",
+          "description": "رابط HTTPS أو بيانات الشعار المخصص بصيغة Base64 (PNG/JPEG/WebP/GIF) أو نص فارغ للافتراضي",
+          "maxLength": 200000
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "وقت آخر تحديث (Firestore Timestamp)",
+          "format": "date-time"
+        }
+      },
+      "required": ["logoDataUrl", "updatedAt"]
+    },
+    "SignatorySettings": {
+      "title": "SignatorySettings",
+      "description": "بيانات الموقع الرسمي على الوثائق المطبوعة (مستند settings/signatory، خاص بالإدارة)",
+      "type": "object",
+      "properties": {
+        "directorName": {
+          "type": "string",
+          "description": "اسم المسؤول الموقع على الوثائق الرسمية",
+          "maxLength": 120
+        },
+        "directorTitle": {
+          "type": "string",
+          "description": "صفة المسؤول الموقع على الوثائق الرسمية",
+          "maxLength": 150
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "وقت آخر تحديث (Firestore Timestamp)",
+          "format": "date-time"
+        }
+      },
+      "required": ["directorName", "directorTitle", "updatedAt"]
+    },
+    "AgencyRosterEntry": {
+      "title": "AgencyRosterEntry",
+      "description": "سجل القائمة الرسمية للموظفين المدارة حصرياً من طرف الإدارة للتحقق الإلزامي والملء التلقائي الآمن",
+      "type": "object",
+      "properties": {
+        "matricule": {
+          "type": "string",
+          "description": "رقم التسجيل الوظيفي",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "الاسم واللقب الرسمي",
+          "maxLength": 120
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "منصب العمل أو الرتبة الرسمية",
+          "maxLength": 200
+        },
+        "adminStructure": {
+          "type": "string",
+          "description": "الهيكل الإداري الرسمي",
+          "maxLength": 150
+        },
+        "hireDate": {
+          "type": "string",
+          "description": "تاريخ التوظيف بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "authorizedEmail": {
+          "type": "string",
+          "description": "البريد الإلكتروني المعتمد للموظف بالأحرف الصغيرة (مطلوب لتفعيل حساب الموظف)",
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "وقت آخر تحديث (Firestore Timestamp)",
+          "format": "date-time"
+        }
+      },
+      "required": ["matricule", "fullName", "jobTitle", "adminStructure", "updatedAt"]
+    },
+    "MatriculeClaim": {
+      "title": "MatriculeClaim",
+      "description": "قفل فريد مرتبط ذرياً بملف الموظف يمنع انتحال الأرقام الوظيفية",
+      "type": "object",
+      "properties": {
+        "matricule": {
+          "type": "string",
+          "description": "رقم التسجيل الوظيفي المحجوز",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "معرف المستخدم المالك للرقم الوظيفي",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "وقت الحجز (Firestore Timestamp)",
+          "format": "date-time"
+        }
+      },
+      "required": ["matricule", "ownerId", "createdAt"]
+    },
+    "EmployeeProfile": {
+      "title": "EmployeeProfile",
+      "description": "البطاقة الشخصية للموظف المرتبطة بحساب Google الموثّق والقائمة الرسمية",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "معرف المستخدم في نظام المصادقة",
+          "maxLength": 128
+        },
+        "matricule": {
+          "type": "string",
+          "description": "رقم التسجيل الوظيفي",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "الاسم واللقب",
+          "maxLength": 120
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "منصب العمل أو الرتبة",
+          "maxLength": 200
+        },
+        "adminStructure": {
+          "type": "string",
+          "description": "الهيكل الإداري أو المكتب المحلي",
+          "maxLength": 150
+        },
+        "socialSecurityNo": {
+          "type": "string",
+          "description": "رقم الضمان الاجتماعي",
+          "maxLength": 32,
+          "pattern": "^[0-9A-Za-z -]{0,32}$"
+        },
+        "hireDate": {
+          "type": "string",
+          "description": "تاريخ التوظيف بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "empAddress": {
+          "type": "string",
+          "description": "عنوان السكن",
+          "maxLength": 200
+        },
+        "empPhone": {
+          "type": "string",
+          "description": "رقم الهاتف",
+          "maxLength": 32
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "وقت آخر تحديث (Firestore Timestamp)",
+          "format": "date-time"
+        },
+        "lastRequestAt": {
+          "type": "string",
+          "description": "وقت آخر طلب مرسل لتطبيق مهلة 10 ثوانٍ (Firestore Timestamp)",
+          "format": "date-time"
+        },
+        "lastRequestId": {
+          "type": "string",
+          "description": "معرف آخر طلب مرسل لمنع إرسال أكثر من طلب في دفعة واحدة",
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9]{15,64}$"
+        }
+      },
+      "required": ["ownerId", "matricule", "fullName", "jobTitle", "adminStructure", "updatedAt"]
+    },
+    "HrRequest": {
+      "title": "HrRequest",
+      "description": "طلب إداري مرسل من الموظف إلى إدارة الوكالة الولائية تيسمسيلت",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "معرف الموظف صاحب الطلب",
+          "maxLength": 128
+        },
+        "matricule": {
+          "type": "string",
+          "description": "رقم التسجيل الوظيفي",
+          "maxLength": 32,
+          "pattern": "^[A-Za-z0-9_-]{1,32}$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "الاسم واللقب",
+          "maxLength": 120
+        },
+        "jobTitle": {
+          "type": "string",
+          "description": "منصب العمل أو الرتبة",
+          "maxLength": 200
+        },
+        "adminStructure": {
+          "type": "string",
+          "description": "الهيكل الإداري",
+          "maxLength": 150
+        },
+        "socialSecurityNo": {
+          "type": "string",
+          "description": "رقم الضمان الاجتماعي",
+          "maxLength": 32,
+          "pattern": "^[0-9A-Za-z -]{0,32}$"
+        },
+        "hireDate": {
+          "type": "string",
+          "description": "تاريخ التوظيف بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "empAddress": {
+          "type": "string",
+          "description": "العنوان",
+          "maxLength": 200
+        },
+        "empPhone": {
+          "type": "string",
+          "description": "رقم الهاتف",
+          "maxLength": 32
+        },
+        "docType": {
+          "type": "string",
+          "description": "نوع الوثيقة أو الطلب",
+          "enum": [
+            "طلب شهادة عمل (Demande d'attestation de travail)",
+            "طلب عطلة (Demande de congé)",
+            "سند عطلة خاصة / تعويضية",
+            "رخصة غياب (Autorisation d'absence)",
+            "كشف الراتب الشهري (Fiche de paie mensuelle)",
+            "كشف الراتب السنوي (Relevé annuel)",
+            "شهادة الأجر (ATS - CNAS)",
+            "شهادة استئناف العمل (DRT)",
+            "استفسار حول الراتب (Réclamation de paie)"
+          ],
+          "maxLength": 150
+        },
+        "certPurpose": {
+          "type": "string",
+          "description": "الغرض من شهادة العمل",
+          "maxLength": 300
+        },
+        "leaveSubType": {
+          "type": "string",
+          "description": "نوع العطلة",
+          "enum": ["", "سنوية", "عطلة خاصة", "عطلة تعويضية", "عطلة مرضية"],
+          "maxLength": 60
+        },
+        "leaveDuration": {
+          "type": "string",
+          "description": "مدة العطلة بالعربية",
+          "maxLength": 60
+        },
+        "dateFrom": {
+          "type": "string",
+          "description": "تاريخ الخروج أو استئناف العمل بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "dateTo": {
+          "type": "string",
+          "description": "تاريخ الاستئناف بعد العطلة بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "absenceType": {
+          "type": "string",
+          "description": "طبيعة الغياب",
+          "enum": ["", "غياب أثناء أوقات العمل", "غياب يوم كامل"],
+          "maxLength": 80
+        },
+        "absDateOut": {
+          "type": "string",
+          "description": "تاريخ الخروج للغياب بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "absTimeOut": {
+          "type": "string",
+          "description": "توقيت الخروج للغياب بصيغة HH:MM",
+          "maxLength": 5
+        },
+        "absDateIn": {
+          "type": "string",
+          "description": "تاريخ الدخول للغياب بصيغة YYYY-MM-DD",
+          "maxLength": 10
+        },
+        "absTimeIn": {
+          "type": "string",
+          "description": "توقيت الدخول للغياب بصيغة HH:MM",
+          "maxLength": 5
+        },
+        "targetMonth": {
+          "type": "string",
+          "description": "الشهر والسنة لكشف الراتب أو شهادة الأجر",
+          "maxLength": 60
+        },
+        "notes": {
+          "type": "string",
+          "description": "ملاحظة أو سبب الطلب",
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "description": "حالة معالجة الطلب",
+          "enum": ["قيد المعالجة", "تمت الطباعة والجاهزية", "تمت المعالجة والرد", "مرفوض"],
+          "maxLength": 60
+        },
+        "adminReply": {
+          "type": "string",
+          "description": "رد الإدارة أو الملاحظة المرفقة بالطلب (خاص بالإدارة)",
+          "maxLength": 2000
+        },
+        "refNumber": {
+          "type": "string",
+          "description": "رقم الصادر أو المرجع الرسمي للوثيقة (خاص بالإدارة)",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "وقت إنشاء الطلب (Firestore Timestamp)",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "matricule", "fullName", "jobTitle", "adminStructure", "docType", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/branding": {
+      "schema": "BrandingSettings",
+      "description": "الشعار الرسمي للوكالة (متاح للقراءة للمستخدمين الموثقين)"
+    },
+    "/settings/signatory": {
+      "schema": "SignatorySettings",
+      "description": "اسم وصفة الموقع الرسمي على الوثائق (خاص بالإدارة فقط)"
+    },
+    "/agency_roster/{matricule}": {
+      "schema": "AgencyRosterEntry",
+      "description": "القائمة الرسمية للموظفين المدارة من طرف الإدارة"
+    },
+    "/matricule_claims/{matricule}": {
+      "schema": "MatriculeClaim",
+      "description": "أقفال فريدة مرتبطة ذرياً بملف الموظف لمنع انتحال الأرقام الوظيفية"
+    },
+    "/employees_directory/{uid}": {
+      "schema": "EmployeeProfile",
+      "description": "سجل الموظفين المرتبط بمعرف حساب كل موظف"
+    },
+    "/hr_requests/{requestId}": {
+      "schema": "HrRequest",
+      "description": "طلبات الوثائق والإجازات الخاصة بالموظفين"
+    }
+  }
+}

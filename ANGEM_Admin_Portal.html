@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة والطباعة الرسمية - ANGEM تيسمسيلت</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #cbd5e1;
+            --border-soft: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0f4c81;
+            --primary-hover: #0c3d68;
+            --primary-soft: #eff6ff;
+            --accent: #f26522;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg); margin: 0; color: var(--text); line-height: 1.55; }
+        .hidden { display: none !important; }
+
+        .topbar { background: var(--surface); border-bottom: 1px solid var(--border-soft); position: sticky; top: 0; z-index: 30; }
+        .topbar-inner { max-width: 1180px; margin: 0 auto; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .brand-mark { width: 42px; height: 42px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 900; font-size: 11px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .brand-text h1 { margin: 0; font-size: 16px; color: var(--primary); font-weight: 800; }
+        .brand-text p { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+        .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 13px; border-radius: 9px; border: 1px solid transparent; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap; }
+        .btn:hover { opacity: 0.92; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .btn-info { background: #0284c7; color: #fff; }
+        .btn-warn { background: #d97706; color: #fff; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+        .btn-outline:hover { background: var(--surface-alt); }
+        .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+        .tabs-bar { max-width: 1180px; margin: 0 auto; padding: 0 16px; display: flex; gap: 6px; overflow-x: auto; border-top: 1px solid var(--border-soft); }
+        .tab-btn { background: transparent; border: none; border-bottom: 3px solid transparent; padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 700; color: var(--text-muted); cursor: pointer; white-space: nowrap; }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+        .page { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+
+        .auth-gate { max-width: 480px; margin: 48px auto; background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); box-shadow: var(--shadow); padding: 30px 24px; text-align: center; }
+        .auth-gate svg { width: 130px; height: auto; margin: 0 auto 10px; display: block; }
+        .auth-gate h2 { margin: 0 0 8px; color: var(--primary); font-size: 20px; }
+        .auth-gate p { color: var(--text-muted); font-size: 13px; margin: 0 0 18px; }
+
+        .webview-banner { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+        .webview-banner a { background: var(--primary); color: #fff; padding: 6px 12px; border-radius: 7px; text-decoration: none; font-weight: 700; font-size: 12px; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+        @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+        .kpi-card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px; padding: 14px 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+        .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+        .kpi-value { font-size: 26px; font-weight: 800; color: var(--primary); margin-top: 2px; font-variant-numeric: tabular-nums; }
+        .kpi-card.warn .kpi-value { color: var(--warn); }
+        .kpi-card.ok .kpi-value { color: var(--success); }
+        .kpi-card.danger .kpi-value { color: var(--danger); }
+
+        .card { background: var(--surface); border: 1px solid var(--border-soft); border-radius: var(--radius); padding: 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); margin-bottom: 16px; }
+        .filters { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+        @media (min-width: 720px) { .filters { grid-template-columns: 2fr 1fr 1.2fr; } }
+
+        input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12); }
+
+        .req-list { display: flex; flex-direction: column; gap: 14px; }
+        .req-card { background: var(--surface); border: 1px solid var(--border-soft); border-right: 5px solid var(--warn); border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); }
+        .req-card.done { border-right-color: var(--success); }
+        .req-card.replied { border-right-color: #0284c7; }
+        .req-card.rejected { border-right-color: var(--danger); }
+
+        .req-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+        .req-title { font-size: 15px; font-weight: 800; color: var(--primary); }
+        .req-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+
+        .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; display: inline-block; }
+        .badge-pending { background: var(--warn-bg); color: var(--warn); }
+        .badge-done { background: var(--success-bg); color: var(--success); }
+        .badge-replied { background: #e0f2fe; color: #0369a1; }
+        .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+        .badge-neutral { background: #f1f5f9; color: #475569; }
+
+        .meta-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 14px; margin: 12px 0; font-size: 12.5px; background: var(--surface-alt); border: 1px solid var(--border-soft); border-radius: 9px; padding: 10px 12px; }
+        .meta-grid span.lbl { color: var(--text-muted); font-weight: 700; margin-left: 4px; }
+
+        .admin-controls { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+        @media (min-width: 720px) { .admin-controls { grid-template-columns: 220px 1fr; } }
+        .admin-controls label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+        .table-wrap { overflow-x: auto; }
+        table.data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        table.data-table th, table.data-table td { text-align: right; padding: 9px 11px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+        table.data-table th { background: var(--surface-alt); font-weight: 800; color: var(--primary); font-size: 12px; }
+
+        .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+        @media (min-width: 720px) { .form-grid { grid-template-columns: repeat(3, 1fr); } }
+        .form-grid label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 3px; color: #334155; }
+
+        .settings-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+        @media (min-width: 720px) { .settings-grid { grid-template-columns: 1.2fr 1fr; } }
+        .logo-preview { border: 2px dashed var(--border); border-radius: 12px; padding: 18px; text-align: center; background: var(--surface-alt); }
+        .logo-preview img, .logo-preview svg { max-height: 110px; max-width: 220px; margin: 0 auto 10px; display: block; object-fit: contain; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 100; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 20px 12px; }
+        .modal-panel { background: var(--surface); border-radius: 14px; max-width: 860px; width: 100%; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); overflow: hidden; }
+        .modal-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; background: #0f172a; color: #fff; }
+        .modal-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+        .print-sheet-wrap { background: #e2e8f0; padding: 18px; overflow-x: auto; }
+        .a4-sheet { background: #fff; color: #000; width: 210mm; min-height: 277mm; margin: 0 auto; padding: 16mm 18mm; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14); font-family: 'Times New Roman', 'Segoe UI', Tahoma, serif; font-size: 14pt; line-height: 1.75; }
+        .doc-republic { text-align: center; font-weight: bold; font-size: 14pt; line-height: 1.45; margin-bottom: 10px; }
+        .doc-header-flex { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f4c81; padding-bottom: 10px; margin-bottom: 16px; gap: 12px; }
+        .doc-agency { font-size: 11.5pt; font-weight: bold; line-height: 1.5; color: #0f172a; }
+        .doc-logo img, .doc-logo svg { max-height: 76px; max-width: 145px; object-fit: contain; display: block; }
+        .doc-meta-line { display: flex; justify-content: space-between; font-size: 12pt; font-weight: bold; margin-bottom: 22px; }
+        .doc-title { text-align: center; font-size: 20pt; font-weight: bold; text-decoration: underline; margin: 18px 0 24px; color: #0f4c81; }
+        .doc-body { font-size: 13.5pt; text-align: justify; }
+        .doc-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 12.5pt; }
+        .doc-table th, .doc-table td { border: 1px solid #334155; padding: 8px 12px; text-align: right; }
+        .doc-table th { background: #f1f5f9; width: 34%; font-weight: bold; }
+        .doc-signatures { display: flex; justify-content: space-between; margin-top: 48px; font-weight: bold; font-size: 13pt; text-align: center; }
+        .doc-sig-box { min-width: 210px; }
+        .doc-sig-name { margin-top: 48px; font-weight: bold; }
+        .doc-edit-hint { text-align: center; font-size: 12px; color: #475569; margin-bottom: 10px; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        .load-more-wrap { text-align: center; margin-top: 14px; }
+
+        .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 999; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #fff; background: #0f172a; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22); max-width: 92vw; text-align: center; display: none; }
+        .toast.ok { background: #15803d; }
+        .toast.warn { background: #b45309; }
+        .toast.err { background: #b91c1c; }
+
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background: #fff !important; }
+            .topbar, .page, .toast, .modal-toolbar, .doc-edit-hint { display: none !important; }
+            .modal-backdrop { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+            .modal-panel { box-shadow: none !important; max-width: none !important; border-radius: 0 !important; }
+            .print-sheet-wrap { background: #fff !important; padding: 0 !important; }
+            .a4-sheet { width: 100% !important; min-height: auto !important; box-shadow: none !important; padding: 6mm 8mm !important; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="topbar-inner">
+        <div class="brand">
+            <div class="brand-mark">ANGEM</div>
+            <div class="brand-text">
+                <h1>لوحة تحكم الإدارة — ANGEM تيسمسيلت</h1>
+                <p>معالجة طلبات الموظفين وإصدار وطباعة الوثائق الإدارية الرسمية</p>
+            </div>
+        </div>
+        <div class="top-actions">
+            <a href="/" class="btn btn-outline">بوابة الموظف</a>
+            <span id="adminUserEmail" style="font-size:12px; color:var(--text-muted); font-weight:700;"></span>
+            <button type="button" id="adminAuthBtn" class="btn btn-primary" onclick="handleAdminAuth()">تسجيل الدخول بحساب Google</button>
+        </div>
+    </div>
+    <nav id="tabsBar" class="tabs-bar hidden" aria-label="أقسام الإدارة">
+        <button type="button" class="tab-btn active" data-tab="requests" onclick="switchTab('requests')">إدارة الطلبات</button>
+        <button type="button" class="tab-btn" data-tab="employees" onclick="switchTab('employees')">سجل الموظفين والقائمة الرسمية</button>
+        <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">إعدادات الوكالة والشعار</button>
+    </nav>
+</header>
+
+<main class="page">
+    <div id="webviewBanner" class="webview-banner hidden" role="alert">
+        <span>إذا تعذر فتح نافذة تسجيل الدخول داخل هذا الإطار، افتح لوحة الإدارة في نافذة متصفح مستقلة.</span>
+        <a id="openStandaloneLink" href="#" target="_blank" rel="noopener noreferrer">فتح البوابة في نافذة مستقلة لتسجيل الدخول</a>
+    </div>
+
+    <section id="authGate" class="auth-gate">
+        <div id="gateLogo"></div>
+        <h2>فضاء الإدارة — ANGEM تيسمسيلت</h2>
+        <p id="gateMessage">هذه الصفحة مخصصة لإدارة الوكالة لمعالجة طلبات الموظفين وطباعة الوثائق الرسمية. يرجى تسجيل الدخول بحساب الإدارة المعتمد.</p>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button type="button" id="gateSignInBtn" class="btn btn-primary" onclick="handleAdminAuth()">تسجيل الدخول بحساب Google</button>
+            <a href="/" class="btn btn-outline">العودة إلى بوابة الموظف</a>
+        </div>
+    </section>
+
+    <div id="adminApp" class="hidden">
+        <!-- TAB 1: Requests -->
+        <section id="tab-requests">
+            <div class="kpi-grid" id="kpiGrid"></div>
+            <div class="card">
+                <div class="filters">
+                    <input type="search" id="reqSearch" placeholder="بحث بالاسم، الرقم الوظيفي، الهيكل أو المرجع..." oninput="renderRequests()">
+                    <select id="statusFilter" onchange="renderRequests()">
+                        <option value="all">كل الحالات</option>
+                        <option value="قيد المعالجة">قيد المعالجة</option>
+                        <option value="تمت الطباعة والجاهزية">تمت الطباعة والجاهزية</option>
+                        <option value="تمت المعالجة والرد">تمت المعالجة والرد</option>
+                        <option value="مرفوض">مرفوض</option>
+                    </select>
+                    <select id="typeFilter" onchange="renderRequests()">
+                        <option value="all">كل أنواع الوثائق</option>
+                        <option value="شهادة عمل">شهادات العمل</option>
+                        <option value="عطلة">طلبات وسندات العطل</option>
+                        <option value="رخصة غياب">رخص الغياب</option>
+                        <option value="DRT">استئناف العمل (DRT)</option>
+                        <option value="الراتب">كشوف واستفسارات الراتب</option>
+                        <option value="ATS">شهادات الأجر (ATS)</option>
+                    </select>
+                </div>
+                <div id="requestsList" class="req-list">
+                    <div style="text-align:center; padding:24px; color:var(--text-muted);">جاري تحميل الطلبات...</div>
+                </div>
+                <div id="loadMoreWrap" class="load-more-wrap hidden">
+                    <button type="button" class="btn btn-outline" onclick="loadMoreRequests()">تحميل المزيد من الطلبات (+50)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: Employees, Official Roster & Claims -->
+        <section id="tab-employees" class="hidden">
+            <div class="card">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <h2 style="margin:0; font-size:16.5px; color:var(--primary);">القائمة الرسمية للموظفين (شرط التفعيل والطباعة)</h2>
+                        <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">لن يتمكن أي موظف من تفعيل حسابه أو إرسال الطلبات إلا إذا أُدرج رقمه الوظيفي وبريده الإلكتروني (Google) في هذه القائمة.</p>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <label for="rosterImportInput" class="btn btn-outline btn-sm">📥 استيراد JSON / CSV</label>
+                        <input type="file" id="rosterImportInput" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="importRosterFile(this)">
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div>
+                        <label for="rosterMatricule">الرقم الوظيفي *</label>
+                        <input type="text" id="rosterMatricule" maxlength="32" placeholder="مثال: 624">
+                    </div>
+                    <div>
+                        <label for="rosterFullName">الاسم واللقب الرسمي *</label>
+                        <input type="text" id="rosterFullName" maxlength="120" placeholder="الاسم الكامل">
+                    </div>
+                    <div>
+                        <label for="rosterJobTitle">منصب العمل / الرتبة *</label>
+                        <input type="text" id="rosterJobTitle" maxlength="200" placeholder="الوظيفة الرسمية">
+                    </div>
+                    <div>
+                        <label for="rosterStructure">الهيكل الإداري *</label>
+                        <input type="text" id="rosterStructure" maxlength="150" value="الوكالة الولائية تيسمسيلت">
+                    </div>
+                    <div>
+                        <label for="rosterHireDate">تاريخ التوظيف (اختياري)</label>
+                        <input type="date" id="rosterHireDate">
+                    </div>
+                    <div>
+                        <label for="rosterEmail">البريد الإلكتروني المعتمد (Google) *</label>
+                        <input type="email" id="rosterEmail" maxlength="254" placeholder="employee@gmail.com">
+                    </div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" style="margin-bottom:14px;" onclick="saveRosterEntry()">💾 حفظ في القائمة الرسمية</button>
+
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الرقم الوظيفي</th>
+                                <th>الاسم واللقب</th>
+                                <th>المنصب</th>
+                                <th>الهيكل</th>
+                                <th>البريد المعتمد</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rosterTbody"></tbody>
+                    </table>
+                </div>
+                <div id="loadMoreRosterWrap" class="load-more-wrap hidden">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadMoreRoster()">تحميل المزيد (+200)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <h2 style="margin:0; font-size:16.5px; color:var(--primary);">سجل الموظفين المسجلين بحساباتهم</h2>
+                        <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">تغيير الرقم الوظيفي هنا يُحدّث قفل الرقم تلقائياً لضمان استمرار عمل حساب الموظف.</p>
+                    </div>
+                    <input type="search" id="empSearch" style="max-width:260px;" placeholder="بحث في السجل..." oninput="renderEmployees()">
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الرقم الوظيفي</th>
+                                <th>الاسم واللقب</th>
+                                <th>المنصب</th>
+                                <th>الهيكل</th>
+                                <th>تاريخ التوظيف</th>
+                                <th>الهاتف</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeesTbody"></tbody>
+                    </table>
+                </div>
+                <div id="loadMoreEmpWrap" class="load-more-wrap hidden">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadMoreEmployees()">تحميل المزيد (+100)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 style="margin:0 0 4px; font-size:16.5px; color:var(--primary);">أقفال الأرقام الوظيفية</h2>
+                <p style="margin:0 0 12px; font-size:12px; color:var(--text-muted);">فك القفل يحذف ارتباط الرقم الوظيفي والملف المسجل للحساب معاً حتى يتمكن الموظف من إعادة التفعيل بأمان.</p>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>الرقم الوظيفي</th>
+                                <th>معرّف الحساب المالك</th>
+                                <th>تاريخ الربط</th>
+                                <th>إجراء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="claimsTbody"></tbody>
+                    </table>
+                </div>
+                <div id="loadMoreClaimsWrap" class="load-more-wrap hidden">
+                    <button type="button" class="btn btn-outline btn-sm" onclick="loadMoreClaims()">تحميل المزيد (+200)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: Settings -->
+        <section id="tab-settings" class="hidden">
+            <div class="card">
+                <h2 style="margin:0 0 6px; font-size:17px; color:var(--primary);">إعدادات الوكالة والتوقيع الرسمي والشعار</h2>
+                <p style="margin:0 0 18px; font-size:12.5px; color:var(--text-muted);">تظهر هذه البيانات تلقائياً في بوابة الموظف وترويسة وتوقيع جميع الوثائق الرسمية المطبوعة.</p>
+                <div class="settings-grid">
+                    <div>
+                        <label style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">صفة الموقع على الوثائق الرسمية</label>
+                        <input type="text" id="settingDirectorTitle" maxlength="150" placeholder="مدير الوكالة الولائية تيسمسيلت">
+
+                        <label style="display:block; font-size:13px; font-weight:700; margin:14px 0 5px;">اسم ولقب المسؤول الموقع</label>
+                        <input type="text" id="settingDirectorName" maxlength="120" placeholder="اسم المدير">
+
+                        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
+                            <button type="button" id="saveSettingsBtn" class="btn btn-primary" onclick="saveBrandingSettings()">💾 حفظ الإعدادات</button>
+                            <button type="button" class="btn btn-outline" onclick="resetBrandingLogo()">استعادة الشعار الافتراضي</button>
+                        </div>
+                    </div>
+                    <div class="logo-preview">
+                        <div id="settingsLogoPreview"></div>
+                        <label for="logoFileInput" class="btn btn-outline" style="margin-top:8px;">📤 رفع شعار مخصص (PNG / JPG / WebP)</label>
+                        <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="handleLogoFile(this)">
+                        <p style="font-size:11.5px; color:var(--text-muted); margin:8px 0 0;">يُضغط الشعار تلقائياً للحفاظ على سرعة التحميل في البوابة والطباعة.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Official A4 Print Modal -->
+<div id="printModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+        <div class="modal-toolbar">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong id="printModalTitle" style="font-size:14px;">معاينة وطباعة الوثيقة الرسمية</strong>
+                <span id="printRosterBadge" class="badge badge-neutral"></span>
+            </div>
+            <div class="modal-toolbar-actions">
+                <button type="button" id="workCertModeBtn" class="btn btn-outline hidden" style="font-size:12px;" onclick="toggleWorkCertMode()">التبديل إلى طلب خطي</button>
+                <button type="button" class="btn btn-success" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+                <button type="button" class="btn btn-danger" onclick="closePrintModal()">✕ إغلاق</button>
+            </div>
+        </div>
+        <div class="print-sheet-wrap">
+            <div class="doc-edit-hint">يمكنك الضغط مباشرة على نص الوثيقة أدناه لتعديله قبل الطباعة.</div>
+            <div id="a4Sheet" class="a4-sheet" contenteditable="true" spellcheck="false"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Employee Edit Modal -->
+<div id="empModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel" style="max-width:560px;">
+        <div class="modal-toolbar">
+            <strong style="font-size:14px;">تعديل بيانات الموظف</strong>
+            <button type="button" class="btn btn-danger" onclick="closeEmpModal()">✕ إغلاق</button>
+        </div>
+        <div style="padding:18px; display:grid; gap:10px;">
+            <input type="hidden" id="editEmpUid">
+            <input type="hidden" id="editEmpOldMatricule">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:700;">الرقم الوظيفي</label>
+                    <input type="text" id="editEmpMatricule" maxlength="32">
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:700;">تاريخ التوظيف</label>
+                    <input type="date" id="editEmpHireDate">
+                </div>
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:700;">الاسم واللقب</label>
+                <input type="text" id="editEmpFullName" maxlength="120">
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:700;">منصب العمل / الرتبة</label>
+                <input type="text" id="editEmpJobTitle" maxlength="200">
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:700;">الهيكل الإداري</label>
+                <input type="text" id="editEmpStructure" maxlength="150">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:700;">رقم الضمان الاجتماعي</label>
+                    <input type="text" id="editEmpSsn" maxlength="32">
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:700;">الهاتف</label>
+                    <input type="text" id="editEmpPhone" maxlength="32">
+                </div>
+            </div>
+            <div>
+                <label style="font-size:12px; font-weight:700;">العنوان</label>
+                <input type="text" id="editEmpAddress" maxlength="200">
+            </div>
+            <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="saveEmpModal()">💾 حفظ التعديلات</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+        initializeFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+        collection, query, orderBy, limit, onSnapshot, writeBatch, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const ADMIN_EMAIL = 'samadoinps1988@gmail.com';
+    const MATRICULE_RE = /^[A-Za-z0-9_-]{1,32}$/;
+    const REQ_ID_RE = /^[A-Za-z0-9]{15,64}$/;
+    const UID_RE = /^[A-Za-z0-9_-]{1,128}$/;
+    const DATE_RE = /^((19|20)[0-9]{2}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(19|20)[0-9]{2}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|(19|20)[0-9]{2}-02-(0[1-9]|1[0-9]|2[0-8])|((19|20)(0[48]|[2468][048]|[13579][26])|2000)-02-29)$/;
+    const EMAIL_RE = /^[a-z0-9]([a-z0-9._%+-]*[a-z0-9])?@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
+    const SSN_RE = /^[0-9A-Za-z -]{0,32}$/;
+
+    const DEFAULT_CONFIG = {
+        apiKey: "AIzaSyDC7ONbBtfEU_hjKfzjsdgCP-sXf6ju3GE",
+        appId: "1:245507141248:web:724c4f008794657c5a4065",
+        authDomain: "neural-ethos-m3zd3.firebaseapp.com",
+        messagingSenderId: "245507141248",
+        projectId: "neural-ethos-m3zd3",
+        projectNumber: "245507141248",
+        storageBucket: "neural-ethos-m3zd3.firebasestorage.app",
+        version: "2",
+        firestoreDatabaseId: "angem-rh-db"
+    };
+
+    const DEFAULT_LOGO_SVG = `<svg viewBox="0 0 360 225" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="agB" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#4A90D9"/><stop offset="50%" stop-color="#1E65B5"/><stop offset="100%" stop-color="#0D478A"/>
+        </linearGradient>
+        <linearGradient id="agO" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#FF9E1B"/><stop offset="100%" stop-color="#F26522"/>
+        </linearGradient>
+      </defs>
+      <circle cx="242" cy="28" r="14" fill="url(#agO)"/>
+      <circle cx="280" cy="28" r="14" fill="url(#agO)"/>
+      <path fill="url(#agB)" fill-rule="evenodd" d="M 110 70 A 45 45 0 1 0 110 160 L 196 160 L 146 92 A 45 45 0 0 0 110 70 Z M 110 96 A 19 19 0 1 1 110 134 A 19 19 0 1 1 110 96 Z"/>
+      <path fill="url(#agB)" fill-rule="evenodd" d="M 250 70 A 45 45 0 0 0 214 88 L 164 70 L 214 138 A 45 45 0 1 0 250 70 Z M 250 96 A 19 19 0 1 1 250 134 A 19 19 0 1 1 250 96 Z"/>
+      <text x="180" y="200" text-anchor="middle" font-family="Tajawal, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="22" fill="#1761A8">الوكالة الوطنية لتسيير القرض المصغر</text>
+    </svg>`;
+
+    const standaloneUrl = new URL(window.location.href);
+    if (standaloneUrl.hostname === '127.0.0.1') {
+        standaloneUrl.hostname = 'localhost';
+        window.location.replace(standaloneUrl.toString());
+    }
+    const openLink = document.getElementById('openStandaloneLink');
+    const webviewBanner = document.getElementById('webviewBanner');
+    if (openLink) openLink.href = standaloneUrl.toString();
+    if (window.self !== window.top && webviewBanner) webviewBanner.classList.remove('hidden');
+    document.getElementById('gateLogo').innerHTML = DEFAULT_LOGO_SVG;
+
+    let firebaseConfig = DEFAULT_CONFIG;
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+        try {
+            const r = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
+            if (r.ok) firebaseConfig = await r.json();
+        } catch (_) {}
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(
+        app,
+        { experimentalForceLongPolling: true },
+        firebaseConfig.firestoreDatabaseId
+    );
+
+    const OperationType = {
+        CREATE: 'create', UPDATE: 'update', DELETE: 'delete', LIST: 'list', GET: 'get', WRITE: 'write'
+    };
+
+    function handleFirestoreError(error, operationType, path) {
+        const u = auth.currentUser;
+        const info = {
+            error: error && error.message ? error.message : String(error),
+            operationType,
+            path,
+            authInfo: {
+                userId: u ? u.uid : null,
+                email: u ? u.email : null,
+                emailVerified: u ? u.emailVerified : null,
+                isAnonymous: u ? u.isAnonymous : null,
+                tenantId: u ? u.tenantId : null,
+                providerInfo: u && u.providerData ? u.providerData.map(p => ({ providerId: p.providerId, email: p.email })) : []
+            }
+        };
+        console.error('Firestore Error: ', JSON.stringify(info));
+        return info;
+    }
+
+    function showToast(msg, type = 'ok') {
+        const el = document.getElementById('toast');
+        el.innerText = msg;
+        el.className = 'toast ' + type;
+        el.style.display = 'block';
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4600);
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function isSafeImageUrl(url) {
+        const s = String(url || '').trim();
+        return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)
+            || /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[^\s"'<>]*)?$/.test(s);
+    }
+
+    function toDateObj(val) {
+        if (!val) return null;
+        if (typeof val.toDate === 'function') return val.toDate();
+        if (typeof val === 'string' && DATE_RE.test(val)) {
+            const [y, m, d] = val.split('-').map(Number);
+            return new Date(y, m - 1, d);
+        }
+        const dt = new Date(val);
+        return isNaN(dt.getTime()) ? null : dt;
+    }
+
+    function formatDateAr(val) {
+        if (!val) return '—';
+        if (typeof val === 'string' && DATE_RE.test(val)) {
+            const [y, m, d] = val.split('-');
+            return `${d}/${m}/${y}`;
+        }
+        const dt = toDateObj(val);
+        return dt ? dt.toLocaleDateString('ar-DZ') : String(val);
+    }
+
+    let currentUser = null;
+    let unsubRequests = null;
+    let unsubEmployees = null;
+    let unsubRoster = null;
+    let unsubClaims = null;
+    let reqLimit = 50;
+    let empLimit = 100;
+    let rosterLimit = 200;
+    let claimsLimit = 200;
+
+    let allRequests = [];
+    let allEmployees = [];
+    let allRoster = [];
+    let allClaims = [];
+    let rosterByMatricule = Object.create(null);
+    let branding = { logoDataUrl: '', directorName: '', directorTitle: 'مدير الوكالة الولائية تيسمسيلت' };
+    let pendingLogoDataUrl = '';
+    let activePrintReq = null;
+    let workCertPrintMode = 'official';
+
+    function logoHtml() {
+        if (branding.logoDataUrl && isSafeImageUrl(branding.logoDataUrl)) {
+            return `<img src="${escapeHtml(branding.logoDataUrl)}" alt="شعار الوكالة">`;
+        }
+        return DEFAULT_LOGO_SVG;
+    }
+
+    function updateSettingsLogoPreview(dataUrl) {
+        const el = document.getElementById('settingsLogoPreview');
+        if (!el) return;
+        el.innerHTML = (dataUrl && isSafeImageUrl(dataUrl))
+            ? `<img src="${escapeHtml(dataUrl)}" alt="شعار الوكالة">`
+            : DEFAULT_LOGO_SVG;
+    }
+
+    function isAdminUser(user) {
+        return Boolean(user && String(user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified === true);
+    }
+
+    async function handleAdminAuth() {
+        if (currentUser) {
+            await signOut(auth);
+            showToast('تم تسجيل الخروج.', 'ok');
+            return;
+        }
+        try {
+            await signInWithPopup(auth, new GoogleAuthProvider());
+        } catch (err) {
+            const code = err && err.code ? err.code : '';
+            if (
+                code === 'auth/popup-blocked' ||
+                code === 'auth/popup-closed-by-user' ||
+                code === 'auth/cancelled-popup-request' ||
+                code === 'auth/unauthorized-domain'
+            ) {
+                if (webviewBanner) webviewBanner.classList.remove('hidden');
+            }
+            showToast('تعذر إكمال تسجيل الدخول. جرّب فتح الصفحة في نافذة مستقلة.', 'warn');
+        }
+    }
+
+    function switchTab(name) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === name));
+        document.getElementById('tab-requests').classList.toggle('hidden', name !== 'requests');
+        document.getElementById('tab-employees').classList.toggle('hidden', name !== 'employees');
+        document.getElementById('tab-settings').classList.toggle('hidden', name !== 'settings');
+    }
+
+    function getRosterMatchInfo(r) {
+        const official = rosterByMatricule[r.matricule];
+        if (!official) {
+            return { found: false, matches: false, selfReportedHire: false, official: null, html: `<span class="badge badge-neutral">غير مدرج بالقائمة الرسمية</span>` };
+        }
+        const hireMismatch = Boolean(official.hireDate && official.hireDate !== (r.hireDate || ''));
+        const selfReportedHire = Boolean(!official.hireDate && r.hireDate);
+        const matches = official.fullName === r.fullName
+            && official.jobTitle === r.jobTitle
+            && official.adminStructure === r.adminStructure
+            && !hireMismatch;
+        let html = `<span class="badge badge-done">✓ مطابق للقائمة الرسمية</span>`;
+        if (!matches) {
+            html = `<span class="badge badge-rejected">⚠️ يختلف عن القائمة الرسمية</span>`;
+        } else if (selfReportedHire) {
+            html = `<span class="badge badge-pending">⚠️ تاريخ التوظيف مصرّح به ذاتياً (تحقق قبل الطباعة)</span>`;
+        }
+        return { found: true, matches, selfReportedHire, official, html };
+    }
+
+    function renderKPIs() {
+        const total = allRequests.length;
+        const pending = allRequests.filter(r => r.status === 'قيد المعالجة').length;
+        const printed = allRequests.filter(r => r.status === 'تمت الطباعة والجاهزية').length;
+        const closed = allRequests.filter(r => r.status === 'تمت المعالجة والرد' || r.status === 'مرفوض').length;
+
+        document.getElementById('kpiGrid').innerHTML = `
+            <div class="kpi-card"><div class="kpi-label">الطلبات المعروضة</div><div class="kpi-value">${total}</div></div>
+            <div class="kpi-card warn"><div class="kpi-label">قيد المعالجة</div><div class="kpi-value">${pending}</div></div>
+            <div class="kpi-card ok"><div class="kpi-label">تمت الطباعة والجاهزية</div><div class="kpi-value">${printed}</div></div>
+            <div class="kpi-card danger"><div class="kpi-label">تمت المعالجة والرد / مرفوض</div><div class="kpi-value">${closed}</div></div>
+        `;
+    }
+
+    function subscribeRequests() {
+        if (unsubRequests) { try { unsubRequests(); } catch (_) {} unsubRequests = null; }
+        unsubRequests = onSnapshot(
+            query(collection(db, 'hr_requests'), orderBy('createdAt', 'desc'), limit(reqLimit)),
+            (snap) => {
+                const rows = [];
+                snap.forEach(docSnap => rows.push(Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' }))));
+                allRequests = rows;
+                document.getElementById('loadMoreWrap').classList.toggle('hidden', rows.length < reqLimit);
+                renderRequests();
+            },
+            (err) => { handleFirestoreError(err, OperationType.LIST, 'hr_requests'); showToast('تعذر تحميل الطلبات.', 'err'); }
+        );
+    }
+
+    function subscribeEmployees() {
+        if (unsubEmployees) { try { unsubEmployees(); } catch (_) {} unsubEmployees = null; }
+        unsubEmployees = onSnapshot(
+            query(collection(db, 'employees_directory'), limit(empLimit)),
+            (snap) => {
+                const rows = [];
+                snap.forEach(docSnap => rows.push(Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' }))));
+                allEmployees = rows;
+                document.getElementById('loadMoreEmpWrap').classList.toggle('hidden', rows.length < empLimit);
+                renderEmployees();
+            },
+            (err) => handleFirestoreError(err, OperationType.LIST, 'employees_directory')
+        );
+    }
+
+    function subscribeRoster() {
+        if (unsubRoster) { try { unsubRoster(); } catch (_) {} unsubRoster = null; }
+        unsubRoster = onSnapshot(
+            query(collection(db, 'agency_roster'), limit(rosterLimit)),
+            (snap) => {
+                const rows = [];
+                const map = Object.create(null);
+                snap.forEach(docSnap => {
+                    const obj = Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' }));
+                    rows.push(obj);
+                    map[obj.matricule] = obj;
+                });
+                allRoster = rows;
+                rosterByMatricule = map;
+                document.getElementById('loadMoreRosterWrap').classList.toggle('hidden', rows.length < rosterLimit);
+                renderRoster();
+                renderRequests();
+            },
+            (err) => handleFirestoreError(err, OperationType.LIST, 'agency_roster')
+        );
+    }
+
+    function subscribeClaims() {
+        if (unsubClaims) { try { unsubClaims(); } catch (_) {} unsubClaims = null; }
+        unsubClaims = onSnapshot(
+            query(collection(db, 'matricule_claims'), limit(claimsLimit)),
+            (snap) => {
+                const rows = [];
+                snap.forEach(docSnap => rows.push(Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' }))));
+                allClaims = rows;
+                document.getElementById('loadMoreClaimsWrap').classList.toggle('hidden', rows.length < claimsLimit);
+                renderClaims();
+            },
+            (err) => handleFirestoreError(err, OperationType.LIST, 'matricule_claims')
+        );
+    }
+
+    function loadMoreRequests() { reqLimit += 50; subscribeRequests(); }
+    function loadMoreEmployees() { empLimit += 100; subscribeEmployees(); }
+    function loadMoreRoster() { rosterLimit += 200; subscribeRoster(); }
+    function loadMoreClaims() { claimsLimit += 200; subscribeClaims(); }
+
+    function renderRequests() {
+        renderKPIs();
+        const q = (document.getElementById('reqSearch').value || '').trim().toLowerCase();
+        const stF = document.getElementById('statusFilter').value;
+        const tpF = document.getElementById('typeFilter').value;
+
+        const filtered = allRequests.filter(r => {
+            const matchSt = stF === 'all' || r.status === stF;
+            const matchTp = tpF === 'all' || String(r.docType || '').includes(tpF);
+            const matchQ = !q || [r.fullName, r.matricule, r.adminStructure, r.refNumber, r.docType]
+                .some(v => String(v || '').toLowerCase().includes(q));
+            return matchSt && matchTp && matchQ;
+        }).sort((a, b) => (toDateObj(b.createdAt)?.getTime() || 0) - (toDateObj(a.createdAt)?.getTime() || 0));
+
+        const box = document.getElementById('requestsList');
+        if (!filtered.length) {
+            box.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">لا توجد طلبات مطابقة للبحث.</div>`;
+            return;
+        }
+
+        box.innerHTML = filtered.map(r => {
+            const st = r.status || 'قيد المعالجة';
+            let cardCls = '', badgeCls = 'badge-pending';
+            if (st === 'تمت الطباعة والجاهزية') { cardCls = 'done'; badgeCls = 'badge-done'; }
+            else if (st === 'تمت المعالجة والرد') { cardCls = 'replied'; badgeCls = 'badge-replied'; }
+            else if (st === 'مرفوض') { cardCls = 'rejected'; badgeCls = 'badge-rejected'; }
+
+            const matchInfo = getRosterMatchInfo(r);
+            const details = [];
+            details.push(`<div><span class="lbl">الرقم الوظيفي:</span>${escapeHtml(r.matricule)}</div>`);
+            details.push(`<div><span class="lbl">المنصب:</span>${escapeHtml(r.jobTitle)}</div>`);
+            details.push(`<div><span class="lbl">الهيكل:</span>${escapeHtml(r.adminStructure)}</div>`);
+            details.push(`<div><span class="lbl">تاريخ الطلب:</span>${escapeHtml(formatDateAr(r.createdAt))}</div>`);
+            if (r.hireDate) details.push(`<div><span class="lbl">تاريخ التوظيف:</span>${escapeHtml(formatDateAr(r.hireDate))}</div>`);
+            if (r.empPhone) details.push(`<div><span class="lbl">الهاتف:</span>${escapeHtml(r.empPhone)}</div>`);
+            if (r.empAddress) details.push(`<div><span class="lbl">العنوان:</span>${escapeHtml(r.empAddress)}</div>`);
+            if (r.docType && r.docType.includes('شهادة عمل') && r.certPurpose) details.push(`<div><span class="lbl">الغرض:</span>${escapeHtml(r.certPurpose)}</div>`);
+            if (r.docType && r.docType.includes('عطلة')) {
+                details.push(`<div><span class="lbl">نوع العطلة:</span>${escapeHtml(r.leaveSubType || 'سنوية')}</div>`);
+                if (r.leaveDuration) details.push(`<div><span class="lbl">المدة:</span>${escapeHtml(r.leaveDuration)}</div>`);
+                if (r.dateFrom) details.push(`<div><span class="lbl">الخروج:</span>${escapeHtml(formatDateAr(r.dateFrom))}</div>`);
+                if (r.dateTo) details.push(`<div><span class="lbl">الاستئناف:</span>${escapeHtml(formatDateAr(r.dateTo))}</div>`);
+            }
+            if (r.docType && r.docType.includes('رخصة غياب')) {
+                details.push(`<div><span class="lbl">طبيعة الغياب:</span>${escapeHtml(r.absenceType)}</div>`);
+                if (r.absDateOut) details.push(`<div><span class="lbl">الخروج:</span>${escapeHtml(formatDateAr(r.absDateOut))} ${escapeHtml(r.absTimeOut || '')}</div>`);
+                if (r.absDateIn) details.push(`<div><span class="lbl">الدخول:</span>${escapeHtml(formatDateAr(r.absDateIn))} ${escapeHtml(r.absTimeIn || '')}</div>`);
+            }
+            if (r.docType && r.docType.includes('DRT') && r.dateFrom) details.push(`<div><span class="lbl">تاريخ الاستئناف:</span>${escapeHtml(formatDateAr(r.dateFrom))}</div>`);
+            if (r.targetMonth) details.push(`<div><span class="lbl">الشهر/السنة:</span>${escapeHtml(r.targetMonth)}</div>`);
+            if (r.notes) details.push(`<div style="grid-column:1 / -1;"><span class="lbl">ملاحظة الموظف:</span>${escapeHtml(r.notes)}</div>`);
+
+            return `
+                <article class="req-card ${cardCls}" data-req-id="${escapeHtml(r.id)}">
+                    <div class="req-head">
+                        <div>
+                            <div class="req-title">${escapeHtml(r.fullName)} — ${escapeHtml(r.docType)}</div>
+                            <div class="req-sub">الرقم الوظيفي: ${escapeHtml(r.matricule)} • ${escapeHtml(r.adminStructure)} &nbsp; ${matchInfo.html}</div>
+                        </div>
+                        <span class="badge ${badgeCls}">${escapeHtml(st)}</span>
+                    </div>
+                    <div class="meta-grid">${details.join('')}</div>
+                    <div class="admin-controls">
+                        <div>
+                            <label>رقم الصادر / المرجع الرسمي</label>
+                            <input type="text" class="js-ref-input" maxlength="80" value="${escapeHtml(r.refNumber || '')}" placeholder="مثال: 142/أ.و.ت/2026">
+                        </div>
+                        <div>
+                            <label>رد الإدارة / ملاحظة التسليم</label>
+                            <textarea class="js-reply-input" rows="2" maxlength="2000" placeholder="اكتب رد الإدارة أو موعد الاستلام...">${escapeHtml(r.adminReply || '')}</textarea>
+                        </div>
+                    </div>
+                    <div class="action-row">
+                        <button type="button" class="btn btn-primary" data-action="print">🖨️ معاينة وطباعة الوثيقة</button>
+                        <button type="button" class="btn btn-success" data-action="status-printed">✅ تمت الطباعة والجاهزية</button>
+                        <button type="button" class="btn btn-info" data-action="status-replied">💬 تمت المعالجة والرد</button>
+                        <button type="button" class="btn btn-warn" data-action="status-rejected">❌ رفض</button>
+                        <button type="button" class="btn btn-danger" data-action="delete">🗑️ حذف</button>
+                    </div>
+                </article>`;
+        }).join('');
+    }
+
+    document.getElementById('requestsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const card = btn.closest('article[data-req-id]');
+        if (!card) return;
+        const id = card.dataset.reqId;
+        if (!REQ_ID_RE.test(String(id || ''))) return;
+
+        const refVal = (card.querySelector('.js-ref-input')?.value || '').trim().slice(0, 80);
+        const replyVal = (card.querySelector('.js-reply-input')?.value || '').trim().slice(0, 2000);
+        const action = btn.dataset.action;
+
+        if (action === 'print') openPrintModal(id, refVal, replyVal);
+        else if (action === 'status-printed') updateRequestStatus(id, 'تمت الطباعة والجاهزية', refVal, replyVal);
+        else if (action === 'status-replied') updateRequestStatus(id, 'تمت المعالجة والرد', refVal, replyVal);
+        else if (action === 'status-rejected') updateRequestStatus(id, 'مرفوض', refVal, replyVal);
+        else if (action === 'delete') deleteRequest(id);
+    });
+
+    async function updateRequestStatus(id, newStatus, refNumber, adminReply) {
+        if (!REQ_ID_RE.test(String(id || ''))) return;
+        try {
+            await updateDoc(doc(db, 'hr_requests', id), { status: newStatus, refNumber, adminReply });
+            showToast(`تم تحديث حالة الطلب إلى: ${newStatus}`, 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, 'hr_requests/' + id);
+            showToast('تعذر تحديث الطلب.', 'err');
+        }
+    }
+
+    async function deleteRequest(id) {
+        if (!REQ_ID_RE.test(String(id || ''))) return;
+        if (!confirm('هل أنت متأكد من حذف هذا الطلب نهائياً؟')) return;
+        try {
+            await deleteDoc(doc(db, 'hr_requests', id));
+            showToast('تم حذف الطلب.', 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, 'hr_requests/' + id);
+            showToast('تعذر حذف الطلب.', 'err');
+        }
+    }
+
+    async function openPrintModal(id, refOverride, replyOverride) {
+        const req = allRequests.find(r => r.id === id);
+        if (!req) return;
+        activePrintReq = Object.assign({}, req, {
+            refNumber: refOverride !== undefined ? refOverride : (req.refNumber || ''),
+            adminReply: replyOverride !== undefined ? replyOverride : (req.adminReply || '')
+        });
+
+        // Direct fetch fallback if roster exceeds current pagination cache
+        if (!rosterByMatricule[activePrintReq.matricule] && MATRICULE_RE.test(activePrintReq.matricule)) {
+            try {
+                const snap = await getDoc(doc(db, 'agency_roster', activePrintReq.matricule));
+                if (snap.exists()) {
+                    const obj = Object.assign({ id: snap.id }, snap.data({ serverTimestamps: 'estimate' }));
+                    rosterByMatricule[obj.matricule] = obj;
+                }
+            } catch (_) {}
+        }
+
+        const matchInfo = getRosterMatchInfo(activePrintReq);
+        const badge = document.getElementById('printRosterBadge');
+        if (matchInfo.found && matchInfo.matches && matchInfo.selfReportedHire) {
+            badge.className = 'badge badge-pending';
+            badge.innerText = '⚠️ تاريخ التوظيف مصرّح به ذاتياً (تحقق قبل الطباعة)';
+        } else if (matchInfo.found && matchInfo.matches) {
+            badge.className = 'badge badge-done';
+            badge.innerText = '✓ مطابق للقائمة الرسمية';
+        } else if (matchInfo.found) {
+            badge.className = 'badge badge-rejected';
+            badge.innerText = '⚠️ طُبّقت بيانات القائمة الرسمية';
+        } else {
+            badge.className = 'badge badge-neutral';
+            badge.innerText = 'غير مدرج بالقائمة الرسمية (يرجى التحقق يدوياً)';
+        }
+
+        workCertPrintMode = 'official';
+        const toggleBtn = document.getElementById('workCertModeBtn');
+        if (String(req.docType || '').includes('شهادة عمل')) {
+            toggleBtn.classList.remove('hidden');
+            toggleBtn.innerText = 'التبديل إلى طلب خطي';
+        } else {
+            toggleBtn.classList.add('hidden');
+        }
+
+        buildPrintDocument();
+        document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function toggleWorkCertMode() {
+        workCertPrintMode = workCertPrintMode === 'official' ? 'handwritten' : 'official';
+        document.getElementById('workCertModeBtn').innerText =
+            workCertPrintMode === 'official' ? 'التبديل إلى طلب خطي' : 'التبديل إلى شهادة عمل رسمية';
+        buildPrintDocument();
+    }
+
+    function closePrintModal() { document.getElementById('printModal').classList.add('hidden'); }
+
+    function buildPrintDocument() {
+        const r = activePrintReq;
+        if (!r) return;
+        const official = rosterByMatricule[r.matricule] || null;
+        const todayStr = new Date().toLocaleDateString('ar-DZ');
+        const refDisplay = r.refNumber ? escapeHtml(r.refNumber) : '........../أ.و.ت/2026';
+        const dirTitle = escapeHtml(branding.directorTitle || 'مدير الوكالة الولائية تيسمسيلت');
+        const dirName = escapeHtml(branding.directorName || '........................');
+
+        const empName = escapeHtml(official ? official.fullName : r.fullName);
+        const empJob = escapeHtml(official ? official.jobTitle : r.jobTitle);
+        const empStruct = escapeHtml((official ? official.adminStructure : r.adminStructure) || 'الوكالة الولائية تيسمسيلت');
+        const empMat = escapeHtml(r.matricule);
+        const hireSource = (official && official.hireDate) ? official.hireDate : r.hireDate;
+        const empHire = escapeHtml(hireSource ? formatDateAr(hireSource) : '...................');
+        const empAddr = escapeHtml(r.empAddress || 'تيسمسيلت');
+        const empPhone = escapeHtml(r.empPhone || '...................');
+        const purpose = escapeHtml(r.certPurpose || 'استكمال ملف إداري');
+
+        const headerHtml = `
+            <div class="doc-republic">
+                الجمهورية الجزائرية الديمقراطية الشعبية<br>
+                وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة
+            </div>
+            <div class="doc-header-flex">
+                <div class="doc-agency">الوكالة الوطنية لتسيير القرض المصغر<br>الفرع الجهوي تيارت<br>الوكالة الولائية تيسمسيلت</div>
+                <div class="doc-logo">${logoHtml()}</div>
+            </div>
+            <div class="doc-meta-line"><span>الرقم: ${refDisplay}</span><span>تيسمسيلت في: ${todayStr}</span></div>
+        `;
+
+        let title = '';
+        let body = '';
+        let sigs = `<div class="doc-signatures"><div class="doc-sig-box"></div><div class="doc-sig-box">${dirTitle}<div class="doc-sig-name">${dirName}</div></div></div>`;
+        const dt = String(r.docType || '');
+
+        if (dt.includes('شهادة عمل')) {
+            if (workCertPrintMode === 'official') {
+                title = 'شــهــادة عــمــل';
+                body = `<p>يشهد الموقع أسفله، <strong>${dirTitle}</strong>، بأن السيد(ة):</p>
+                    <table class="doc-table">
+                        <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
+                        <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
+                        <tr><th>منصب العمل / الرتبة</th><td>${empJob}</td></tr>
+                        <tr><th>الهيكل الإداري</th><td>${empStruct}</td></tr>
+                        <tr><th>تاريخ التوظيف</th><td>${empHire}</td></tr>
+                    </table>
+                    <p>يزاول(تزاول) مهامه(ها) بصفة فعلية ومستمرة على مستوى مصالحنا منذ التاريخ المذكور أعلاه وإلى غاية يومنا هذا.</p>
+                    <p>سُلّمت هذه الشهادة للمعني(ة) بناءً على طلبه(ها) لاستعمالها في: <strong>${purpose}</strong>، وفي حدود ما يسمح به القانون.</p>`;
+            } else {
+                title = 'طـلـب خـطـي لاسـتـخـراج شـهـادة عـمـل';
+                body = `<p><strong>من الموظف(ة):</strong> ${empName} (الرقم الوظيفي: ${empMat})</p>
+                    <p><strong>الوظيفة:</strong> ${empJob} — ${empStruct}</p>
+                    <p><strong>العنوان:</strong> ${empAddr} &nbsp;|&nbsp; <strong>الهاتف:</strong> ${empPhone}</p>
+                    <p style="margin-top:20px;"><strong>إلى السيد:</strong> ${dirTitle}</p>
+                    <p><strong>الموضوع:</strong> طلب شهادة عمل.</p>
+                    <p>لي عظيم الشرف أن أتقدم إلى سيادتكم بهذا الطلب راجياً منكم التفضل بمنحي شهادة عمل تخصني، وذلك من أجل: <strong>${purpose}</strong>.</p>
+                    <p>وفي انتظار قبول طلبي، تقبلوا مني سيدي المدير فائق عبارات الاحترام والتقدير.</p>`;
+                sigs = `<div class="doc-signatures"><div class="doc-sig-box">تأشيرة الإدارة<div class="doc-sig-name"></div></div><div class="doc-sig-box">إمضاء المعني(ة)<div class="doc-sig-name">${empName}</div></div></div>`;
+            }
+        } else if (dt.includes('عطلة')) {
+            title = dt.includes('سند عطلة') ? 'ســنــد عــطــلــة' : 'قــرار / ســنــد عــطــلــة';
+            body = `<p>بناءً على الطلب المقدم من طرف الموظف(ة)، يُمنح(تُمنح) المعني(ة) عطلة وفق البيانات الموضحة أدناه:</p>
+                <table class="doc-table">
+                    <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
+                    <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
+                    <tr><th>منصب العمل / الهيكل</th><td>${empJob} — ${empStruct}</td></tr>
+                    <tr><th>نوع العطلة</th><td>${escapeHtml(r.leaveSubType || 'سنوية')}</td></tr>
+                    <tr><th>المدة المطلوبة</th><td>${escapeHtml(r.leaveDuration || '...............')}</td></tr>
+                    <tr><th>تاريخ الخروج</th><td>${escapeHtml(formatDateAr(r.dateFrom))}</td></tr>
+                    <tr><th>تاريخ الاستئناف</th><td>${escapeHtml(formatDateAr(r.dateTo))}</td></tr>
+                    <tr><th>ملاحظات</th><td>${escapeHtml(r.notes || '—')}</td></tr>
+                </table>
+                <p>يلتزم(تلتزم) المعني(ة) باستئناف مهامه(ها) في التاريخ المحدد أعلاه على الساعة الثامنة صباحاً (08:00).</p>`;
+            sigs = `<div class="doc-signatures"><div class="doc-sig-box">إمضاء المعني(ة)<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">${dirTitle}<div class="doc-sig-name">${dirName}</div></div></div>`;
+        } else if (dt.includes('رخصة غياب')) {
+            title = 'رخــصــة غــيــاب';
+            const isHourly = String(r.absenceType || '').includes('أثناء أوقات العمل');
+            body = `<p>يُرخّص للموظف(ة) المذكور(ة) أدناه بالتغيب وفق التفاصيل التالية:</p>
+                <table class="doc-table">
+                    <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
+                    <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
+                    <tr><th>منصب العمل / الهيكل</th><td>${empJob} — ${empStruct}</td></tr>
+                    <tr><th>طبيعة الغياب</th><td>${escapeHtml(r.absenceType || 'غياب')}</td></tr>
+                    <tr><th>تاريخ${isHourly ? ' وتوقيت' : ''} الخروج</th><td>${escapeHtml(formatDateAr(r.absDateOut))}${isHourly && r.absTimeOut ? ' على الساعة ' + escapeHtml(r.absTimeOut) : ''}</td></tr>
+                    <tr><th>تاريخ${isHourly ? ' وتوقيت' : ''} الدخول</th><td>${escapeHtml(formatDateAr(r.absDateIn))}${isHourly && r.absTimeIn ? ' على الساعة ' + escapeHtml(r.absTimeIn) : ''}</td></tr>
+                    <tr><th>السبب المصرّح به</th><td>${escapeHtml(r.notes || 'أمر شخصي / إداري')}</td></tr>
+                </table>`;
+            sigs = `<div class="doc-signatures"><div class="doc-sig-box">إمضاء المعني(ة)<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">${dirTitle}<div class="doc-sig-name">${dirName}</div></div></div>`;
+        } else if (dt.includes('DRT')) {
+            title = 'شــهــادة اســتــئــنــاف الــعــمــل (DRT)';
+            body = `<p>يشهد الموقع أسفله، <strong>${dirTitle}</strong>، بأن الموظف(ة):</p>
+                <table class="doc-table">
+                    <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
+                    <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
+                    <tr><th>منصب العمل / الهيكل</th><td>${empJob} — ${empStruct}</td></tr>
+                    <tr><th>تاريخ استئناف العمل</th><td><strong>${escapeHtml(formatDateAr(r.dateFrom))} على الساعة 08:00 صباحاً</strong></td></tr>
+                    <tr><th>ملاحظات</th><td>${escapeHtml(r.notes || 'استئناف عادي للمهام')}</td></tr>
+                </table>
+                <p>حُرّرت هذه الشهادة للإدلاء بها إدارياً وتفعيل وضعية المعني(ة).</p>`;
+        } else {
+            title = 'مـذكـرة تـسـلـيـم / رد إداري';
+            body = `<p>تبعاً لطلب الموظف(ة) الوارد عبر بوابة الخدمات الإلكترونية:</p>
+                <table class="doc-table">
+                    <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
+                    <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
+                    <tr><th>منصب العمل / الهيكل</th><td>${empJob} — ${empStruct}</td></tr>
+                    <tr><th>نوع الوثيقة / الطلب</th><td>${escapeHtml(r.docType)}</td></tr>
+                    <tr><th>الفترة المعنية</th><td>${escapeHtml(r.targetMonth || '—')}</td></tr>
+                    <tr><th>تفاصيل طلب الموظف</th><td>${escapeHtml(r.notes || '—')}</td></tr>
+                    <tr><th>رد الإدارة / الملاحظة</th><td>${escapeHtml(r.adminReply || 'الوثيقة جاهزة للتسليم لدى مصلحة الإدارة والوسائل.')}</td></tr>
+                </table>`;
+        }
+
+        document.getElementById('a4Sheet').innerHTML = headerHtml + `<div class="doc-title">${title}</div><div class="doc-body">${body}</div>` + sigs;
+    }
+
+    // Official Roster CRUD & Strict Import
+    function renderRoster() {
+        const tbody = document.getElementById('rosterTbody');
+        if (!allRoster.length) {
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">لا توجد بيانات في القائمة الرسمية بعد. أضف موظفاً مع بريده الإلكتروني أو استورد ملف JSON / CSV.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = allRoster.map(e => `
+            <tr>
+                <td><strong>${escapeHtml(e.matricule)}</strong></td>
+                <td>${escapeHtml(e.fullName)}</td>
+                <td>${escapeHtml(e.jobTitle)}</td>
+                <td>${escapeHtml(e.adminStructure)}</td>
+                <td>${e.authorizedEmail ? escapeHtml(e.authorizedEmail) : '<span class="badge badge-pending">مطلوب للتفعيل</span>'}</td>
+                <td>
+                    <button type="button" class="btn btn-outline btn-sm" data-action="edit-roster" data-id="${escapeHtml(e.matricule)}">تعديل</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-action="delete-roster" data-id="${escapeHtml(e.matricule)}">حذف</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('rosterTbody').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const mat = btn.dataset.id;
+        if (!MATRICULE_RE.test(String(mat || ''))) return;
+        if (btn.dataset.action === 'edit-roster') {
+            const entry = rosterByMatricule[mat];
+            if (!entry) return;
+            document.getElementById('rosterMatricule').value = entry.matricule || '';
+            document.getElementById('rosterFullName').value = entry.fullName || '';
+            document.getElementById('rosterJobTitle').value = entry.jobTitle || '';
+            document.getElementById('rosterStructure').value = entry.adminStructure || 'الوكالة الولائية تيسمسيلت';
+            document.getElementById('rosterHireDate').value = entry.hireDate || '';
+            document.getElementById('rosterEmail').value = entry.authorizedEmail || '';
+        } else if (btn.dataset.action === 'delete-roster') {
+            const hasClaim = allClaims.some(c => c.matricule === mat);
+            const msg = hasClaim
+                ? `تنبيه: الرقم الوظيفي (${mat}) مرتبط بحساب نشط. حذفه من القائمة الرسمية سيمنع الموظف فوراً من إرسال طلبات جديدة (يمكنك استخدام «فك القفل» لاحقاً لإعادة التفعيل). هل تريد المتابعة؟`
+                : `هل تريد حذف الرقم الوظيفي ${mat} من القائمة الرسمية؟`;
+            if (!confirm(msg)) return;
+            try {
+                await deleteDoc(doc(db, 'agency_roster', mat));
+                showToast(
+                    hasClaim
+                        ? 'تم الحذف من القائمة الرسمية وإيقاف إرسال الطلبات الجديدة لهذا الرقم. استخدم «فك القفل» عند إعادة التخصيص.'
+                        : 'تم الحذف من القائمة الرسمية.',
+                    hasClaim ? 'warn' : 'ok'
+                );
+            } catch (err) {
+                handleFirestoreError(err, OperationType.DELETE, 'agency_roster/' + mat);
+                showToast('تعذر الحذف.', 'err');
+            }
+        }
+    });
+
+    async function saveRosterEntry() {
+        const matricule = document.getElementById('rosterMatricule').value.trim();
+        const fullName = document.getElementById('rosterFullName').value.trim().slice(0, 120);
+        const jobTitle = document.getElementById('rosterJobTitle').value.trim().slice(0, 200);
+        const adminStructure = (document.getElementById('rosterStructure').value.trim() || 'الوكالة الولائية تيسمسيلت').slice(0, 150);
+        const hireDateRaw = document.getElementById('rosterHireDate').value.trim();
+        const hireDate = DATE_RE.test(hireDateRaw) ? hireDateRaw : '';
+        const emailRaw = document.getElementById('rosterEmail').value.trim().toLowerCase().slice(0, 254);
+
+        if (!MATRICULE_RE.test(matricule) || !fullName || !jobTitle) {
+            showToast('يرجى إدخال رقم وظيفي صالح (أحرف/أرقام) والاسم والمنصب.', 'warn');
+            return;
+        }
+        if (hireDateRaw && !DATE_RE.test(hireDateRaw)) {
+            showToast('تاريخ التوظيف غير صالح.', 'warn');
+            return;
+        }
+        if (emailRaw && !EMAIL_RE.test(emailRaw)) {
+            showToast('صيغة البريد الإلكتروني غير صالحة.', 'warn');
+            return;
+        }
+        const prevEntry = rosterByMatricule[matricule];
+        const hasActiveClaim = allClaims.some(c => c.matricule === matricule);
+        const emailChanged = Boolean(prevEntry && (prevEntry.authorizedEmail || '').toLowerCase() !== emailRaw);
+
+        try {
+            await setDoc(doc(db, 'agency_roster', matricule), {
+                matricule, fullName, jobTitle, adminStructure, hireDate,
+                authorizedEmail: emailRaw,
+                updatedAt: serverTimestamp()
+            });
+            document.getElementById('rosterMatricule').value = '';
+            document.getElementById('rosterFullName').value = '';
+            document.getElementById('rosterJobTitle').value = '';
+            document.getElementById('rosterHireDate').value = '';
+            document.getElementById('rosterEmail').value = '';
+            if (hasActiveClaim && emailChanged) {
+                showToast('تم تحديث البريد المعتمد وإيقاف الحساب السابق عن إرسال طلبات جديدة. استخدم «فك القفل» للسماح بتفعيل الحساب الجديد.', 'warn');
+            } else {
+                showToast(
+                    emailRaw
+                        ? 'تم الحفظ في القائمة الرسمية.'
+                        : 'تم الحفظ (تنبيه: أضف البريد الإلكتروني لاحقاً لتمكين الموظف من التفعيل).',
+                    emailRaw ? 'ok' : 'warn'
+                );
+            }
+        } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'agency_roster/' + matricule);
+            showToast('تعذر الحفظ في القائمة الرسمية.', 'err');
+        }
+    }
+
+    async function importRosterFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            let items = [];
+            if (file.name.toLowerCase().endsWith('.json')) {
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed)) items = parsed;
+                else if (parsed && typeof parsed === 'object') items = Object.entries(parsed).map(([k, v]) => Object.assign({ matricule: k }, v));
+            } else {
+                const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                for (let i = 0; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(c => c.trim().replace(/^"|"$/g, ''));
+                    if (i === 0 && !MATRICULE_RE.test(cols[0])) continue;
+                    items.push({
+                        matricule: cols[0] || '',
+                        fullName: cols[1] || '',
+                        jobTitle: cols[2] || '',
+                        adminStructure: cols[3] || '',
+                        hireDate: cols[4] || '',
+                        authorizedEmail: cols[5] || ''
+                    });
+                }
+            }
+
+            const valid = [];
+            let skippedInvalidEmail = 0;
+            let skippedOther = 0;
+
+            for (const it of items.slice(0, 400)) {
+                const m = String(it.matricule || '').trim();
+                const fn = String(it.fullName || '').trim();
+                const jt = String(it.jobTitle || '').trim();
+                const hd = String(it.hireDate || '').trim();
+                const em = String(it.authorizedEmail || '').trim().toLowerCase();
+
+                if (!MATRICULE_RE.test(m) || !fn || !jt) { skippedOther++; continue; }
+                if (hd && !DATE_RE.test(hd)) { skippedOther++; continue; }
+                if (em && !EMAIL_RE.test(em)) { skippedInvalidEmail++; continue; }
+
+                valid.push({
+                    matricule: m,
+                    fullName: fn.slice(0, 120),
+                    jobTitle: jt.slice(0, 200),
+                    adminStructure: (String(it.adminStructure || '').trim() || 'الوكالة الولائية تيسمسيلت').slice(0, 150),
+                    hireDate: hd,
+                    authorizedEmail: em.slice(0, 254)
+                });
+            }
+
+            if (!valid.length) {
+                showToast(
+                    skippedInvalidEmail > 0
+                        ? `تم رفض ${skippedInvalidEmail} سجل بسبب بريد إلكتروني غير صالح.`
+                        : 'لم يتم العثور على سجلات صالحة في الملف.',
+                    'warn'
+                );
+                return;
+            }
+
+            const batch = writeBatch(db);
+            for (const rec of valid) {
+                batch.set(doc(db, 'agency_roster', rec.matricule), Object.assign({}, rec, { updatedAt: serverTimestamp() }));
+            }
+            await batch.commit();
+
+            let msg = `تم استيراد ${valid.length} سجل(اً) إلى القائمة الرسمية.`;
+            if (skippedInvalidEmail > 0 || skippedOther > 0) {
+                msg += ` (تخطي ${skippedInvalidEmail} لبريد غير صالح و${skippedOther} لبيانات ناقصة)`;
+            }
+            showToast(msg, skippedInvalidEmail > 0 ? 'warn' : 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'agency_roster');
+            showToast('تعذر استيراد الملف؛ تحقق من التنسيق.', 'err');
+        } finally {
+            input.value = '';
+        }
+    }
+
+    // Registered Employees
+    function renderEmployees() {
+        const q = (document.getElementById('empSearch').value || '').trim().toLowerCase();
+        const filtered = allEmployees.filter(e => !q || [e.matricule, e.fullName, e.jobTitle, e.adminStructure]
+            .some(v => String(v || '').toLowerCase().includes(q)));
+
+        const tbody = document.getElementById('employeesTbody');
+        if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">لا توجد ملفات موظفين مسجلة.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = filtered.map(e => `
+            <tr>
+                <td><strong>${escapeHtml(e.matricule)}</strong></td>
+                <td>${escapeHtml(e.fullName)}</td>
+                <td>${escapeHtml(e.jobTitle)}</td>
+                <td>${escapeHtml(e.adminStructure)}</td>
+                <td>${escapeHtml(formatDateAr(e.hireDate))}</td>
+                <td>${escapeHtml(e.empPhone || '—')}</td>
+                <td><button type="button" class="btn btn-outline btn-sm" data-action="edit-emp" data-id="${escapeHtml(e.id)}">تعديل</button></td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('employeesTbody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="edit-emp"]');
+        if (!btn) return;
+        const uid = btn.dataset.id;
+        if (UID_RE.test(String(uid || ''))) openEmpModal(uid);
+    });
+
+    function openEmpModal(uid) {
+        const emp = allEmployees.find(e => e.id === uid);
+        if (!emp) return;
+        document.getElementById('editEmpUid').value = emp.id;
+        document.getElementById('editEmpOldMatricule').value = emp.matricule || '';
+        document.getElementById('editEmpMatricule').value = emp.matricule || '';
+        document.getElementById('editEmpFullName').value = emp.fullName || '';
+        document.getElementById('editEmpJobTitle').value = emp.jobTitle || '';
+        document.getElementById('editEmpStructure').value = emp.adminStructure || '';
+        document.getElementById('editEmpHireDate').value = emp.hireDate || '';
+        document.getElementById('editEmpSsn').value = emp.socialSecurityNo || '';
+        document.getElementById('editEmpPhone').value = emp.empPhone || '';
+        document.getElementById('editEmpAddress').value = emp.empAddress || '';
+        document.getElementById('empModal').classList.remove('hidden');
+    }
+
+    function closeEmpModal() { document.getElementById('empModal').classList.add('hidden'); }
+
+    async function saveEmpModal() {
+        const uid = document.getElementById('editEmpUid').value;
+        const oldMatricule = document.getElementById('editEmpOldMatricule').value.trim();
+        if (!UID_RE.test(String(uid || ''))) return;
+
+        const matricule = document.getElementById('editEmpMatricule').value.trim();
+        const fullName = document.getElementById('editEmpFullName').value.trim();
+        const jobTitle = document.getElementById('editEmpJobTitle').value.trim();
+        const adminStructure = (document.getElementById('editEmpStructure').value.trim() || 'الوكالة الولائية تيسمسيلت').slice(0, 150);
+        const hireRaw = document.getElementById('editEmpHireDate').value.trim();
+        const ssnVal = document.getElementById('editEmpSsn').value.trim().slice(0, 32);
+
+        if (!MATRICULE_RE.test(matricule) || !fullName || !jobTitle) {
+            showToast('الرقم الوظيفي الصالح والاسم والمنصب حقول مطلوبة.', 'warn');
+            return;
+        }
+        if (hireRaw && !DATE_RE.test(hireRaw)) {
+            showToast('تاريخ التوظيف غير صالح.', 'warn');
+            return;
+        }
+        if (!SSN_RE.test(ssnVal)) {
+            showToast('صيغة رقم الضمان الاجتماعي غير صالحة.', 'warn');
+            return;
+        }
+
+        const updates = {
+            matricule,
+            fullName: fullName.slice(0, 120),
+            jobTitle: jobTitle.slice(0, 200),
+            adminStructure,
+            hireDate: hireRaw,
+            socialSecurityNo: ssnVal,
+            empPhone: document.getElementById('editEmpPhone').value.trim().slice(0, 32),
+            empAddress: document.getElementById('editEmpAddress').value.trim().slice(0, 200),
+            updatedAt: serverTimestamp()
+        };
+
+        try {
+            if (oldMatricule && matricule !== oldMatricule) {
+                const batch = writeBatch(db);
+                batch.delete(doc(db, 'matricule_claims', oldMatricule));
+                batch.set(doc(db, 'matricule_claims', matricule), {
+                    matricule,
+                    ownerId: uid,
+                    createdAt: serverTimestamp()
+                });
+                batch.update(doc(db, 'employees_directory', uid), updates);
+                await batch.commit();
+            } else {
+                await updateDoc(doc(db, 'employees_directory', uid), updates);
+            }
+            closeEmpModal();
+            if (!rosterByMatricule[matricule]) {
+                showToast('تم تحديث ملف الموظف. تنبيه: أضف الرقم الوظيفي الجديد مع بريد الموظف إلى «القائمة الرسمية» ليتمكن من إرسال الطلبات.', 'warn');
+            } else {
+                showToast('تم تحديث ملف الموظف وقفل الرقم الوظيفي بنجاح.', 'ok');
+            }
+        } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, 'employees_directory/' + uid);
+            showToast('تعذر حفظ التعديلات (تأكد أن الرقم الجديد غير محجوز لموظف آخر).', 'err');
+        }
+    }
+
+    // Matricule Claims (atomic delete with linked profile)
+    function renderClaims() {
+        const tbody = document.getElementById('claimsTbody');
+        if (!allClaims.length) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:16px;">لا توجد أقفال أرقام وظيفية حالياً.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = allClaims.map(c => `
+            <tr>
+                <td><strong>${escapeHtml(c.matricule)}</strong></td>
+                <td style="font-family:monospace; font-size:11.5px;">${escapeHtml(c.ownerId)}</td>
+                <td>${escapeHtml(formatDateAr(c.createdAt))}</td>
+                <td><button type="button" class="btn btn-danger btn-sm" data-action="release-claim" data-id="${escapeHtml(c.matricule)}">فك القفل</button></td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('claimsTbody').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action="release-claim"]');
+        if (!btn) return;
+        const mat = btn.dataset.id;
+        if (!MATRICULE_RE.test(String(mat || ''))) return;
+        const claim = allClaims.find(c => c.matricule === mat);
+        if (!confirm(`سيتم فك قفل الرقم الوظيفي (${mat}) وحذف ارتباط الملف الوظيفي الحالي لهذا الحساب حتى يتمكن من إعادة التفعيل. هل تريد المتابعة؟`)) return;
+        try {
+            const batch = writeBatch(db);
+            batch.delete(doc(db, 'matricule_claims', mat));
+            if (claim && claim.ownerId && UID_RE.test(claim.ownerId)) {
+                batch.delete(doc(db, 'employees_directory', claim.ownerId));
+            }
+            await batch.commit();
+            showToast('تم فك القفل وإزالة الارتباط السابق بنجاح.', 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, 'matricule_claims/' + mat);
+            showToast('تعذر فك القفل.', 'err');
+        }
+    });
+
+    // Branding Settings
+    function handleLogoFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+            showToast('يرجى اختيار صورة بصيغة PNG أو JPG أو WebP.', 'warn');
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+                const maxW = 420;
+                const scale = Math.min(1, maxW / img.width);
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(img.width * scale));
+                canvas.height = Math.max(1, Math.round(img.height * scale));
+                canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                let dataUrl = canvas.toDataURL('image/webp', 0.82);
+                if (dataUrl.length > 120000) dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                if (dataUrl.length > 190000) {
+                    showToast('حجم الصورة كبير جداً حتى بعد الضغط، يرجى اختيار صورة أصغر.', 'warn');
+                    return;
+                }
+                pendingLogoDataUrl = dataUrl;
+                updateSettingsLogoPreview(dataUrl);
+                showToast('تم تجهيز الشعار؛ اضغط «حفظ الإعدادات» لاعتماده.', 'ok');
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function resetBrandingLogo() {
+        pendingLogoDataUrl = '';
+        updateSettingsLogoPreview('');
+        showToast('تم اختيار الشعار الافتراضي؛ اضغط «حفظ الإعدادات» للتأكيد.', 'ok');
+    }
+
+    async function saveBrandingSettings() {
+        const directorTitle = document.getElementById('settingDirectorTitle').value.trim().slice(0, 150) || 'مدير الوكالة الولائية تيسمسيلت';
+        const directorName = document.getElementById('settingDirectorName').value.trim().slice(0, 120);
+        const logoDataUrl = pendingLogoDataUrl || '';
+        try {
+            const batch = writeBatch(db);
+            batch.set(doc(db, 'settings', 'branding'), {
+                logoDataUrl,
+                updatedAt: serverTimestamp()
+            });
+            batch.set(doc(db, 'settings', 'signatory'), {
+                directorTitle,
+                directorName,
+                updatedAt: serverTimestamp()
+            });
+            await batch.commit();
+            branding = { logoDataUrl, directorTitle, directorName };
+            showToast('تم حفظ إعدادات الوكالة والشعار والتوقيع بنجاح.', 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'settings/branding');
+            showToast('تعذر حفظ الإعدادات.', 'err');
+        }
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        currentUser = user || null;
+        if (unsubRequests) { try { unsubRequests(); } catch (_) {} unsubRequests = null; }
+        if (unsubEmployees) { try { unsubEmployees(); } catch (_) {} unsubEmployees = null; }
+        if (unsubRoster) { try { unsubRoster(); } catch (_) {} unsubRoster = null; }
+        if (unsubClaims) { try { unsubClaims(); } catch (_) {} unsubClaims = null; }
+
+        const emailSpan = document.getElementById('adminUserEmail');
+        const authBtn = document.getElementById('adminAuthBtn');
+        const tabsBar = document.getElementById('tabsBar');
+        const authGate = document.getElementById('authGate');
+        const adminApp = document.getElementById('adminApp');
+        const gateMsg = document.getElementById('gateMessage');
+        const gateBtn = document.getElementById('gateSignInBtn');
+
+        if (!user) {
+            emailSpan.innerText = '';
+            authBtn.innerText = 'تسجيل الدخول بحساب Google';
+            gateBtn.innerText = 'تسجيل الدخول بحساب Google';
+            gateMsg.innerText = 'هذه الصفحة مخصصة لإدارة الوكالة لمعالجة طلبات الموظفين وطباعة الوثائق الرسمية. يرجى تسجيل الدخول بحساب الإدارة المعتمد.';
+            tabsBar.classList.add('hidden');
+            adminApp.classList.add('hidden');
+            authGate.classList.remove('hidden');
+            return;
+        }
+
+        emailSpan.innerText = user.email || '';
+        authBtn.innerText = '🚪 تسجيل الخروج';
+
+        if (!isAdminUser(user)) {
+            gateMsg.innerText = `الحساب الحالي (${user.email}) غير مخوّل للدخول إلى لوحة تحكم الإدارة. يرجى تسجيل الخروج والدخول بحساب الإدارة المعتمد الموثّق.`;
+            gateBtn.innerText = 'تسجيل الخروج وتبديل الحساب';
+            tabsBar.classList.add('hidden');
+            adminApp.classList.add('hidden');
+            authGate.classList.remove('hidden');
+            return;
+        }
+
+        authGate.classList.add('hidden');
+        tabsBar.classList.remove('hidden');
+        adminApp.classList.remove('hidden');
+
+        try {
+            const [brandSnap, sigSnap] = await Promise.all([
+                getDoc(doc(db, 'settings', 'branding')),
+                getDoc(doc(db, 'settings', 'signatory'))
+            ]);
+            const bd = brandSnap.exists() ? brandSnap.data() : {};
+            const sd = sigSnap.exists() ? sigSnap.data() : {};
+            branding = {
+                logoDataUrl: bd.logoDataUrl || '',
+                directorName: sd.directorName || '',
+                directorTitle: sd.directorTitle || 'مدير الوكالة الولائية تيسمسيلت'
+            };
+        } catch (err) {
+            handleFirestoreError(err, OperationType.GET, 'settings/branding');
+        }
+        pendingLogoDataUrl = branding.logoDataUrl || '';
+        document.getElementById('settingDirectorTitle').value = branding.directorTitle;
+        document.getElementById('settingDirectorName').value = branding.directorName;
+        updateSettingsLogoPreview(pendingLogoDataUrl);
+
+        reqLimit = 50;
+        empLimit = 100;
+        rosterLimit = 200;
+        claimsLimit = 200;
+        subscribeRequests();
+        subscribeEmployees();
+        subscribeRoster();
+        subscribeClaims();
+    });
+
+    window.handleAdminAuth = handleAdminAuth;
+    window.switchTab = switchTab;
+    window.renderRequests = renderRequests;
+    window.loadMoreRequests = loadMoreRequests;
+    window.loadMoreEmployees = loadMoreEmployees;
+    window.loadMoreRoster = loadMoreRoster;
+    window.loadMoreClaims = loadMoreClaims;
+    window.toggleWorkCertMode = toggleWorkCertMode;
+    window.closePrintModal = closePrintModal;
+    window.renderEmployees = renderEmployees;
+    window.closeEmpModal = closeEmpModal;
+    window.saveEmpModal = saveEmpModal;
+    window.saveRosterEntry = saveRosterEntry;
+    window.importRosterFile = importRosterFile;
+    window.handleLogoFile = handleLogoFile;
+    window.resetBrandingLogo = resetBrandingLogo;
+    window.saveBrandingSettings = saveBrandingSettings;
+</script>
+</body>
+</html>

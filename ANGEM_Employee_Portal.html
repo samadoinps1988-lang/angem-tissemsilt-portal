@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الخدمات الإلكترونية للعمال - ANGEM تيسمسيلت</title>
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --border: #cbd5e1;
+            --border-soft: #e2e8f0;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --primary: #0f4c81;
+            --primary-hover: #0c3d68;
+            --primary-soft: #eff6ff;
+            --accent: #f26522;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 16px 12px 44px;
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        .container {
+            max-width: 620px;
+            margin: 0 auto;
+            background: var(--surface);
+            padding: 24px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-soft);
+        }
+
+        @media (min-width: 540px) { .container { padding: 28px 30px; } }
+
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .conn-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border-soft);
+            color: var(--text-muted);
+        }
+        .conn-dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; flex-shrink: 0; }
+        .conn-pill.online { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+        .conn-pill.online .conn-dot { background: var(--success); }
+        .conn-pill.offline { background: var(--warn-bg); color: var(--warn); border-color: #fde68a; }
+        .conn-pill.offline .conn-dot { background: var(--warn); }
+
+        .header-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+        .nav-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            color: var(--primary);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .nav-link-btn:hover { background: var(--primary-soft); }
+
+        .webview-banner {
+            background: #eff6ff;
+            border: 1px solid #93c5fd;
+            color: #1e3a8a;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .webview-banner a {
+            background: var(--primary);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .portal-logo { width: 128px; height: auto; margin: 0 auto 8px; display: block; }
+
+        h2 { text-align: center; color: var(--primary); margin: 0 0 6px; font-size: 21px; font-weight: 800; }
+        p.sub { text-align: center; color: var(--text-muted); font-size: 12.5px; margin: 0 0 18px; line-height: 1.65; }
+
+        .section-card {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-soft);
+            border-radius: 12px;
+            padding: 14px 16px 16px;
+            margin-top: 14px;
+        }
+        .section-title { font-size: 13.5px; font-weight: 800; color: var(--primary); margin: 0 0 6px; display: flex; align-items: center; gap: 6px; }
+
+        label { display: block; margin-top: 11px; font-weight: 700; font-size: 13px; color: #1e293b; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-top: 5px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 13.5px;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
+        }
+        input[readonly] { background: #eef2f6; color: #334155; cursor: default; }
+
+        .lookup-row { display: flex; gap: 8px; align-items: stretch; margin-top: 5px; }
+        .lookup-row input { margin-top: 0; flex: 1; min-width: 0; }
+
+        .btn-lookup {
+            padding: 7px 13px;
+            font-size: 12.5px;
+            font-weight: 700;
+            background: #334155;
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-lookup:hover { opacity: 0.92; }
+
+        .lookup-msg { font-size: 12px; margin-top: 6px; min-height: 18px; }
+        .msg-ok { color: var(--success); font-weight: 700; }
+        .msg-warn { color: var(--warn); font-weight: 600; }
+        .msg-err { color: var(--danger); font-weight: 600; }
+
+        .edit-bar {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            background: var(--primary-soft);
+            border: 1px solid #bfdbfe;
+            padding: 8px 10px;
+            border-radius: 9px;
+        }
+        .btn-save-info {
+            background: #16a34a;
+            color: #fff;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12.5px;
+        }
+
+        .auto-hint {
+            font-size: 12px;
+            color: var(--primary);
+            margin-top: 8px;
+            background: var(--primary-soft);
+            border: 1px solid #bfdbfe;
+            padding: 7px 10px;
+            border-radius: 8px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15.5px;
+            font-weight: 800;
+            margin-top: 18px;
+            cursor: pointer;
+        }
+        .btn-submit:hover { background: var(--primary-hover); }
+        .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+        .hidden { display: none !important; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media (min-width: 460px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+        .status-box { margin-top: 24px; border-top: 2px solid var(--border-soft); padding-top: 16px; }
+        .status-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+        .status-header h4 { margin: 0; font-size: 15px; color: var(--primary); }
+
+        .req-item {
+            background: var(--surface-alt);
+            border: 1px solid var(--border-soft);
+            border-right: 4px solid var(--primary);
+            padding: 11px 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+        .req-item.status-done { border-right-color: var(--success); }
+        .req-item.status-rejected { border-right-color: var(--danger); }
+        .req-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+        .req-meta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--text-muted); }
+
+        .badge { padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+        .pending { background: var(--warn-bg); color: var(--warn); }
+        .done { background: var(--success-bg); color: var(--success); }
+        .rejected { background: var(--danger-bg); color: var(--danger); }
+
+        .btn-cancel-req {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid #fecaca;
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 11.5px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+        .btn-cancel-req:hover { background: var(--danger-bg); }
+
+        .portal-footer {
+            margin-top: 22px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-soft);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 999;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            background: #0f172a;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+            max-width: 92vw;
+            text-align: center;
+            display: none;
+        }
+        .toast.ok { background: #15803d; }
+        .toast.warn { background: #b45309; }
+        .toast.err { background: #b91c1c; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-top">
+        <span class="conn-pill" id="connPill">
+            <span class="conn-dot"></span>
+            <span id="connText">جاري الاتصال ببوابة الوكالة...</span>
+        </span>
+        <div class="header-actions">
+            <a href="/admin" class="nav-link-btn">⚙️ فضاء الإدارة</a>
+            <button type="button" id="authBtn" class="btn-lookup" style="background:#1e293b; font-size:11.5px; padding:6px 10px;" onclick="handleAuthClick()">
+                تسجيل الدخول بحساب Google
+            </button>
+        </div>
+    </div>
+
+    <div id="webviewBanner" class="webview-banner hidden" role="alert">
+        <span>إذا لم تفتح نافذة تسجيل الدخول داخل هذا الإطار، افتح البوابة في متصفح مستقل.</span>
+        <a id="openStandaloneLink" href="#" target="_blank" rel="noopener noreferrer">فتح البوابة في نافذة مستقلة لتسجيل الدخول</a>
+    </div>
+
+    <div id="portalLogoBox"><svg viewBox="0 0 360 225" xmlns="http://www.w3.org/2000/svg" class="portal-logo">
+  <defs>
+    <linearGradient id="angemBlueGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4A90D9"/>
+      <stop offset="50%" stop-color="#1E65B5"/>
+      <stop offset="100%" stop-color="#0D478A"/>
+    </linearGradient>
+    <linearGradient id="angemOrangeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FF9E1B"/>
+      <stop offset="100%" stop-color="#F26522"/>
+    </linearGradient>
+  </defs>
+  <circle cx="242" cy="28" r="14" fill="url(#angemOrangeGrad)"/>
+  <circle cx="280" cy="28" r="14" fill="url(#angemOrangeGrad)"/>
+  <path fill="url(#angemBlueGrad)" fill-rule="evenodd" d="M 110 70 A 45 45 0 1 0 110 160 L 196 160 L 146 92 A 45 45 0 0 0 110 70 Z M 110 96 A 19 19 0 1 1 110 134 A 19 19 0 1 1 110 96 Z"/>
+  <path fill="url(#angemBlueGrad)" fill-rule="evenodd" d="M 250 70 A 45 45 0 0 0 214 88 L 164 70 L 214 138 A 45 45 0 1 0 250 70 Z M 250 96 A 19 19 0 1 1 250 134 A 19 19 0 1 1 250 96 Z"/>
+  <text x="180" y="200" text-anchor="middle" font-family="Tajawal, 'Segoe UI', Arial, sans-serif" font-weight="900" font-size="22" fill="#1761A8">الوكالة الوطنية لتسيير القرض المصغر</text>
+</svg></div>
+
+    <h2>بوابة الموظف الإلكترونية</h2>
+    <p class="sub">
+        الجمهورية الجزائرية الديمقراطية الشعبية<br>
+        وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة<br>
+        الوكالة الوطنية لتسيير القرض المصغر - الفرع الجهوي تيارت - الوكالة الولائية تيسمسيلت
+    </p>
+
+    <!-- 1. بيانات الموظف -->
+    <div class="section-card">
+        <div class="section-title">1. بيانات الموظف</div>
+
+        <label for="matricule">رقم التسجيل الوظيفي (Matricule):</label>
+        <div class="lookup-row">
+            <input type="text" id="matricule" maxlength="32" placeholder="أدخل رقمك الوظيفي المعتمد من الإدارة" required>
+            <button type="button" class="btn-lookup" onclick="lookupEmployee()">جلب بياناتي</button>
+        </div>
+        <div id="lookupStatus" class="lookup-msg"></div>
+
+        <label for="fullName">الاسم واللقب:</label>
+        <input type="text" id="fullName" maxlength="120" readonly placeholder="يُجلب تلقائياً من القائمة الرسمية المعتمدة">
+
+        <label for="jobTitle">منصب العمل / الرتبة:</label>
+        <input type="text" id="jobTitle" maxlength="200" readonly placeholder="يُجلب تلقائياً من القائمة الرسمية المعتمدة">
+
+        <label for="adminStructure">الهيكل الإداري:</label>
+        <input type="text" id="adminStructure" maxlength="150" readonly placeholder="يُجلب تلقائياً من القائمة الرسمية المعتمدة">
+
+        <div class="grid-2">
+            <div>
+                <label for="empAddress">العنوان:</label>
+                <input type="text" id="empAddress" maxlength="200" placeholder="تيسمسيلت">
+            </div>
+            <div>
+                <label for="empPhone">رقم الهاتف:</label>
+                <input type="text" id="empPhone" maxlength="32" placeholder="00-00-00-00-00">
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <label for="empHireInput">تاريخ التوظيف (منذ تاريخ):</label>
+                <input type="date" id="empHireInput">
+            </div>
+            <div>
+                <label for="socialSecurityNo">رقم الضمان الاجتماعي (اختياري):</label>
+                <input type="text" id="socialSecurityNo" maxlength="32" placeholder="رقم التسجيل CNAS إن وجد">
+            </div>
+        </div>
+
+        <div class="edit-bar">
+            <button type="button" id="saveProfileBtn" class="btn-save-info" onclick="saveMyEmployeeInfo()">💾 حفظ بياناتي</button>
+            <span id="profileLockNote" style="font-size:11.5px; color:#1e3a8a;">أدخل رقمك الوظيفي المعتمد واضغط «جلب بياناتي». يتم التفعيل تلقائياً عند مطابقة بريدك الإلكتروني (Google) للقائمة الرسمية لدى الإدارة.</span>
+        </div>
+    </div>
+
+    <!-- 2. تفاصيل الطلب -->
+    <div class="section-card">
+        <div class="section-title">2. تفاصيل الوثيقة أو الطلب</div>
+
+        <label for="docType">نوع الوثيقة أو الطلب:</label>
+        <select id="docType" onchange="toggleExtraFields()">
+            <option value="طلب شهادة عمل (Demande d'attestation de travail)">طلب شهادة عمل (طلب خطي جاهز)</option>
+            <option value="طلب عطلة (Demande de congé)">طلب عطلة (سنوية / استثنائية)</option>
+            <option value="سند عطلة خاصة / تعويضية">سند عطلة خاصة / تعويضية</option>
+            <option value="رخصة غياب (Autorisation d'absence)">رخصة غياب (أثناء أوقات العمل / يوم كامل)</option>
+            <option value="كشف الراتب الشهري (Fiche de paie mensuelle)">كشف الراتب الشهري (Fiche de paie)</option>
+            <option value="كشف الراتب السنوي (Relevé annuel)">كشف الراتب السنوي (Relevé annuel)</option>
+            <option value="شهادة الأجر (ATS - CNAS)">شهادة الأجر (ATS)</option>
+            <option value="شهادة استئناف العمل (DRT)">شهادة استئناف العمل (DRT)</option>
+            <option value="استفسار حول الراتب (Réclamation de paie)">استفسار / شكوى حول الراتب (Réclamation de paie)</option>
+        </select>
+
+        <div id="workCertFields">
+            <label for="certPurpose">الغرض من استخراج الشهادة:</label>
+            <input type="text" id="certPurpose" maxlength="300" value="استكمال ملف إداري" placeholder="استكمال ملف إداري...">
+        </div>
+
+        <div id="leaveFields" class="hidden">
+            <div class="grid-2">
+                <div>
+                    <label for="leaveSubType">نوع العطلة:</label>
+                    <select id="leaveSubType">
+                        <option value="سنوية">سنوية</option>
+                        <option value="عطلة خاصة">عطلة خاصة</option>
+                        <option value="عطلة تعويضية">عطلة تعويضية</option>
+                        <option value="عطلة مرضية">عطلة مرضية</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="leaveDurationDays">المدة المطلوبة (بالأيام):</label>
+                    <input type="number" id="leaveDurationDays" min="1" max="365" placeholder="مثال: 30 أو 3" oninput="calculateResumeDate()">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="dateFrom">تاريخ الخروج:</label>
+                    <input type="date" id="dateFrom" onchange="calculateResumeDate()">
+                </div>
+                <div>
+                    <label for="dateTo">تاريخ الاستئناف (أوتوماتيك):</label>
+                    <input type="date" id="dateTo">
+                </div>
+            </div>
+            <div id="resumeHint" class="auto-hint">يُحسب تاريخ الاستئناف أوتوماتيكياً عند إدخال المدة وتاريخ الخروج (مع ترحيل يوم الاستئناف إذا صادف الجمعة أو السبت إلى الأحد).</div>
+        </div>
+
+        <div id="absenceFields" class="hidden">
+            <label for="absenceType">طبيعة الغياب:</label>
+            <select id="absenceType" onchange="toggleAbsenceTime()">
+                <option value="غياب أثناء أوقات العمل">غياب أثناء أوقات العمل</option>
+                <option value="غياب يوم كامل">غياب يوم كامل</option>
+            </select>
+            <div class="grid-2">
+                <div>
+                    <label for="absDateOut">تاريخ الخروج:</label>
+                    <input type="date" id="absDateOut" onchange="syncAbsenceReturnDate()">
+                </div>
+                <div id="absTimeOutDiv">
+                    <label for="absTimeOut">توقيت الخروج:</label>
+                    <input type="time" id="absTimeOut">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label for="absDateIn">تاريخ الدخول (أوتوماتيك):</label>
+                    <input type="date" id="absDateIn">
+                </div>
+                <div id="absTimeInDiv">
+                    <label for="absTimeIn">توقيت الدخول:</label>
+                    <input type="time" id="absTimeIn">
+                </div>
+            </div>
+        </div>
+
+        <div id="drtField" class="hidden">
+            <label for="drtDate">تاريخ استئناف العمل:</label>
+            <input type="date" id="drtDate">
+        </div>
+
+        <div id="monthField" class="hidden">
+            <label for="targetMonth">حدد الشهر والسنة (مثال: نوفمبر 2026):</label>
+            <input type="text" id="targetMonth" maxlength="60" placeholder="نوفمبر 2026">
+        </div>
+
+        <label for="notes" id="notesLabel">ملاحظة / السبب:</label>
+        <textarea id="notes" rows="3" maxlength="2000" placeholder="اكتب أي تفاصيل إضافية هنا..."></textarea>
+
+        <button type="button" id="submitBtn" class="btn-submit" onclick="sendRequest()">إرسال الطلب للإدارة 🚀</button>
+    </div>
+
+    <div class="status-box">
+        <div class="status-header">
+            <h4>طلباتي السابقة وحالتها:</h4>
+            <span id="reqCountBadge" class="badge pending hidden">0</span>
+        </div>
+        <div id="myRequestsList" style="font-size:13px; color:#64748b;">سجّل الدخول بحساب Google لعرض طلباتك وحالتها مباشرة.</div>
+    </div>
+
+    <footer class="portal-footer">
+        <span>الوكالة الوطنية لتسيير القرض المصغر — تيسمسيلت</span>
+        <a href="/admin" style="color:var(--primary); font-weight:700; text-decoration:none;">دخول فضاء الإدارة ←</a>
+    </footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import {
+        initializeFirestore, doc, getDoc, updateDoc, deleteDoc,
+        collection, query, where, orderBy, limit, onSnapshot,
+        writeBatch, serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const DEFAULT_CONFIG = {
+        apiKey: "AIzaSyDC7ONbBtfEU_hjKfzjsdgCP-sXf6ju3GE",
+        appId: "1:245507141248:web:724c4f008794657c5a4065",
+        authDomain: "neural-ethos-m3zd3.firebaseapp.com",
+        messagingSenderId: "245507141248",
+        projectId: "neural-ethos-m3zd3",
+        projectNumber: "245507141248",
+        storageBucket: "neural-ethos-m3zd3.firebasestorage.app",
+        version: "2",
+        firestoreDatabaseId: "angem-rh-db"
+    };
+
+    const MATRICULE_RE = /^[A-Za-z0-9_-]{1,32}$/;
+    const REQ_ID_RE = /^[A-Za-z0-9]{15,64}$/;
+    const DATE_RE = /^((19|20)[0-9]{2}-(0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(19|20)[0-9]{2}-(0[469]|11)-(0[1-9]|[12][0-9]|30)|(19|20)[0-9]{2}-02-(0[1-9]|1[0-9]|2[0-8])|((19|20)(0[48]|[2468][048]|[13579][26])|2000)-02-29)$/;
+    const TIME_RE = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
+    const SSN_RE = /^[0-9A-Za-z -]{0,32}$/;
+
+    const standaloneUrl = new URL(window.location.href);
+    if (standaloneUrl.hostname === '127.0.0.1') {
+        standaloneUrl.hostname = 'localhost';
+        window.location.replace(standaloneUrl.toString());
+    }
+
+    const openLink = document.getElementById('openStandaloneLink');
+    const webviewBanner = document.getElementById('webviewBanner');
+    if (openLink) openLink.href = standaloneUrl.toString();
+    if (window.self !== window.top && webviewBanner) {
+        webviewBanner.classList.remove('hidden');
+    }
+
+    function showToast(msg, type = 'ok') {
+        const el = document.getElementById('toast');
+        el.innerText = msg;
+        el.className = 'toast ' + type;
+        el.style.display = 'block';
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => { el.style.display = 'none'; }, 4600);
+    }
+
+    function escapeHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function isSafeImageUrl(url) {
+        const s = String(url || '').trim();
+        return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(s)
+            || /^https:\/\/[A-Za-z0-9.-]+(:[0-9]+)?(\/[^\s"'<>]*)?$/.test(s);
+    }
+
+    function toDateObj(val) {
+        if (!val) return null;
+        if (typeof val.toDate === 'function') return val.toDate();
+        const d = new Date(val);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function cleanDate(val) {
+        const s = String(val || '').trim();
+        return DATE_RE.test(s) ? s : '';
+    }
+
+    function cleanTime(val) {
+        const s = String(val || '').trim();
+        return TIME_RE.test(s) ? s : '';
+    }
+
+    let firebaseConfig = DEFAULT_CONFIG;
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+        try {
+            const resp = await fetch('/firebase-applet-config.json', { cache: 'no-store' });
+            if (resp.ok) firebaseConfig = await resp.json();
+        } catch (_) {}
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(
+        app,
+        { experimentalForceLongPolling: true },
+        firebaseConfig.firestoreDatabaseId
+    );
+
+    const OperationType = {
+        CREATE: 'create', UPDATE: 'update', DELETE: 'delete', LIST: 'list', GET: 'get', WRITE: 'write'
+    };
+
+    function handleFirestoreError(error, operationType, path) {
+        const u = auth.currentUser;
+        const errInfo = {
+            error: error && error.message ? error.message : String(error),
+            operationType,
+            path,
+            authInfo: {
+                userId: u ? u.uid : null,
+                email: u ? u.email : null,
+                emailVerified: u ? u.emailVerified : null,
+                isAnonymous: u ? u.isAnonymous : null,
+                tenantId: u ? u.tenantId : null,
+                providerInfo: u && u.providerData ? u.providerData.map(p => ({ providerId: p.providerId, email: p.email })) : []
+            }
+        };
+        console.error('Firestore Error: ', JSON.stringify(errInfo));
+        return errInfo;
+    }
+
+    let currentUser = null;
+    let registeredProfile = null;
+    let rosterEntry = null;
+    let unsubscribeRequests = null;
+    let lastCloudRequests = [];
+
+    function setConnectionStatus() {
+        const pill = document.getElementById('connPill');
+        const txt = document.getElementById('connText');
+        const btn = document.getElementById('authBtn');
+        if (!pill || !txt) return;
+
+        if (!navigator.onLine) {
+            pill.className = 'conn-pill offline';
+            txt.innerText = 'لا يوجد اتصال بالإنترنت';
+        } else if (currentUser) {
+            pill.className = 'conn-pill online';
+            txt.innerText = 'متصل (' + (currentUser.displayName || currentUser.email || 'مسجل') + ')';
+        } else {
+            pill.className = 'conn-pill offline';
+            txt.innerText = 'سجّل الدخول بحساب Google لإرسال الطلبات';
+        }
+
+        if (btn) {
+            if (currentUser) {
+                btn.innerText = '🚪 تسجيل الخروج';
+                btn.style.background = '#475569';
+            } else {
+                btn.innerText = 'تسجيل الدخول بحساب Google';
+                btn.style.background = '#1e293b';
+            }
+        }
+    }
+
+    function applyProfileFields(emp, lockHire, lockMatricule, message) {
+        document.getElementById('matricule').value = emp.matricule || '';
+        document.getElementById('fullName').value = emp.fullName || '';
+        document.getElementById('jobTitle').value = emp.jobTitle || '';
+        document.getElementById('adminStructure').value = emp.adminStructure || '';
+        if (emp.hireDate) document.getElementById('empHireInput').value = emp.hireDate;
+        if (emp.socialSecurityNo !== undefined) document.getElementById('socialSecurityNo').value = emp.socialSecurityNo || '';
+        if (emp.empAddress !== undefined) document.getElementById('empAddress').value = emp.empAddress || '';
+        if (emp.empPhone !== undefined) document.getElementById('empPhone').value = emp.empPhone || '';
+
+        document.getElementById('matricule').readOnly = lockMatricule;
+        document.getElementById('empHireInput').readOnly = lockHire;
+        document.getElementById('socialSecurityNo').readOnly = lockMatricule;
+
+        const note = document.getElementById('profileLockNote');
+        if (lockMatricule) {
+            note.innerText = 'حسابك موثّق ومرتبط بالرقم الوظيفي أعلاه؛ يمكنك تحديث العنوان والهاتف في أي وقت، ولتصحيح البيانات الإدارية يُرجى مراجعة الإدارة.';
+        } else {
+            note.innerText = 'تم التحقق من القائمة الرسمية! راجع بيانات الاتصال واضغط «حفظ بياناتي» أو أرسل طلبك مباشرة لتثبيت حسابك.';
+        }
+
+        const statusEl = document.getElementById('lookupStatus');
+        statusEl.className = 'lookup-msg msg-ok';
+        statusEl.innerText = message || '✓ تم جلب بياناتك الرسمية بنجاح.';
+    }
+
+    async function signInWithGoogle() {
+        try {
+            const provider = new GoogleAuthProvider();
+            const res = await signInWithPopup(auth, provider);
+            showToast('تم تسجيل الدخول بنجاح.', 'ok');
+            return res.user;
+        } catch (err) {
+            const code = err && err.code ? err.code : '';
+            if (
+                code === 'auth/popup-blocked' ||
+                code === 'auth/popup-closed-by-user' ||
+                code === 'auth/cancelled-popup-request' ||
+                code === 'auth/unauthorized-domain'
+            ) {
+                if (webviewBanner) webviewBanner.classList.remove('hidden');
+            }
+            console.error('Auth error:', err);
+            showToast('تعذر إكمال تسجيل الدخول بحساب Google. جرّب فتح البوابة في نافذة مستقلة.', 'warn');
+            return null;
+        }
+    }
+
+    async function handleAuthClick() {
+        if (currentUser) {
+            await signOut(auth);
+            showToast('تم تسجيل الخروج.', 'ok');
+        } else {
+            await signInWithGoogle();
+        }
+    }
+
+    async function lookupEmployee() {
+        const statusEl = document.getElementById('lookupStatus');
+        let user = auth.currentUser;
+        if (!user) user = await signInWithGoogle();
+        if (!user) {
+            statusEl.className = 'lookup-msg msg-warn';
+            statusEl.innerText = 'يرجى تسجيل الدخول بحساب Google أولاً لجلب بياناتك.';
+            return;
+        }
+
+        // 1. Check employee's own registered profile first
+        try {
+            const profSnap = await getDoc(doc(db, 'employees_directory', user.uid));
+            if (profSnap.exists()) {
+                registeredProfile = profSnap.data();
+                applyProfileFields(registeredProfile, true, true, '✓ تم جلب ملفك الوظيفي الموثّق بحسابك.');
+                return;
+            }
+        } catch (err) {
+            handleFirestoreError(err, OperationType.GET, 'employees_directory/' + user.uid);
+        }
+
+        // 2. Fail-closed lookup against admin-managed agency_roster (email-verified match)
+        const matricule = document.getElementById('matricule').value.trim();
+        if (!matricule) {
+            statusEl.className = 'lookup-msg msg-warn';
+            statusEl.innerText = 'أدخل رقمك الوظيفي المعتمد من طرف الإدارة ثم اضغط «جلب بياناتي».';
+            return;
+        }
+        if (!MATRICULE_RE.test(matricule)) {
+            statusEl.className = 'lookup-msg msg-err';
+            statusEl.innerText = 'صيغة الرقم الوظيفي غير صالحة (أحرف إنجليزية أو أرقام أو - / _ فقط).';
+            return;
+        }
+
+        try {
+            const rosterSnap = await getDoc(doc(db, 'agency_roster', matricule));
+            if (rosterSnap.exists()) {
+                rosterEntry = rosterSnap.data();
+                applyProfileFields(
+                    rosterEntry,
+                    Boolean(rosterEntry.hireDate),
+                    false,
+                    '✓ تم التحقق من بريدك الإلكتروني وجلب بياناتك الرسمية من سجل الوكالة.'
+                );
+                return;
+            }
+        } catch (_) {
+            // Expected if matricule isn't in agency_roster or email doesn't match
+        }
+
+        rosterEntry = null;
+        document.getElementById('fullName').value = '';
+        document.getElementById('jobTitle').value = '';
+        document.getElementById('adminStructure').value = '';
+        statusEl.className = 'lookup-msg msg-err';
+        statusEl.innerText = 'لم يُعثر على تفعيل لهذا الرقم الوظيفي تحت بريدك الإلكتروني (' + (user.email || '') + '). يُرجى مراجعة الإدارة لإدراج بريدك في القائمة الرسمية.';
+    }
+
+    async function saveMyEmployeeInfo() {
+        const empAddress = document.getElementById('empAddress').value.trim().slice(0, 200);
+        const empPhone = document.getElementById('empPhone').value.trim().slice(0, 32);
+        const hireDateInput = cleanDate(document.getElementById('empHireInput').value);
+        const socialSecurityNo = document.getElementById('socialSecurityNo').value.trim().slice(0, 32);
+
+        let user = auth.currentUser;
+        if (!user) user = await signInWithGoogle();
+        if (!user) return;
+
+        if (!registeredProfile && !SSN_RE.test(socialSecurityNo)) {
+            showToast('صيغة رقم الضمان الاجتماعي غير صالحة (أرقام/أحرف إنجليزية ومسافات أو - فقط).', 'warn');
+            return;
+        }
+
+        const btn = document.getElementById('saveProfileBtn');
+        btn.disabled = true;
+
+        try {
+            const empRef = doc(db, 'employees_directory', user.uid);
+            if (registeredProfile) {
+                let latestRoster = null;
+                try {
+                    const rSnap = await getDoc(doc(db, 'agency_roster', registeredProfile.matricule));
+                    if (rSnap.exists()) latestRoster = rSnap.data();
+                } catch (_) {}
+                if (!latestRoster) {
+                    showToast('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية. يُرجى مراجعة الإدارة.', 'err');
+                    return;
+                }
+                const syncedUpdates = {
+                    fullName: latestRoster.fullName,
+                    jobTitle: latestRoster.jobTitle,
+                    adminStructure: latestRoster.adminStructure,
+                    hireDate: latestRoster.hireDate || registeredProfile.hireDate || '',
+                    empAddress,
+                    empPhone,
+                    updatedAt: serverTimestamp()
+                };
+                await updateDoc(empRef, syncedUpdates);
+                registeredProfile = Object.assign({}, registeredProfile, syncedUpdates);
+                applyProfileFields(registeredProfile, true, true, '✓ تم تحديث بيانات الاتصال ومزامنة بياناتك الرسمية بنجاح.');
+                showToast('تم تحديث بيانات الاتصال بنجاح.', 'ok');
+                return;
+            }
+
+            if (!rosterEntry) {
+                showToast('يرجى إدخال رقمك الوظيفي المعتمد والضغط على «جلب بياناتي» أولاً لتفعيل حسابك.', 'warn');
+                return;
+            }
+
+            const batch = writeBatch(db);
+            batch.set(doc(db, 'matricule_claims', rosterEntry.matricule), {
+                matricule: rosterEntry.matricule,
+                ownerId: user.uid,
+                createdAt: serverTimestamp()
+            });
+            batch.set(empRef, {
+                ownerId: user.uid,
+                matricule: rosterEntry.matricule,
+                fullName: rosterEntry.fullName,
+                jobTitle: rosterEntry.jobTitle,
+                adminStructure: rosterEntry.adminStructure,
+                socialSecurityNo,
+                hireDate: rosterEntry.hireDate || hireDateInput,
+                empAddress,
+                empPhone,
+                updatedAt: serverTimestamp()
+            });
+            await batch.commit();
+
+            const savedSnap = await getDoc(empRef);
+            if (savedSnap.exists()) {
+                registeredProfile = savedSnap.data();
+                applyProfileFields(registeredProfile, true, true, '✓ تم تفعيل وربط رقمك الوظيفي بحسابك بنجاح.');
+            }
+            showToast('تم حفظ وتفعيل ملفك الوظيفي بنجاح.', 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'employees_directory/' + user.uid);
+            showToast('تعذر حفظ البيانات: تأكد من ربط رقمك الوظيفي ببريدك الإلكتروني لدى الإدارة وأنه غير مرتبط بحساب آخر.', 'err');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function formatDurationArabic(days) {
+        const d = parseInt(days, 10);
+        if (!d || d <= 0) return '';
+        if (d === 1) return 'يوم واحد';
+        if (d === 2) return 'يومان';
+        if (d >= 3 && d <= 10) return `${d} أيام`;
+        return `${d} يوماً`;
+    }
+
+    async function sendRequest() {
+        const empAddress = document.getElementById('empAddress').value.trim().slice(0, 200);
+        const empPhone = document.getElementById('empPhone').value.trim().slice(0, 32);
+        const formHireDate = cleanDate(document.getElementById('empHireInput').value);
+        const formSsn = document.getElementById('socialSecurityNo').value.trim().slice(0, 32);
+
+        const docType = document.getElementById('docType').value;
+        const certPurpose = document.getElementById('certPurpose').value.trim().slice(0, 300);
+        const isLeave = docType.includes('عطلة');
+        const isAbsence = docType.includes('رخصة غياب');
+        const isDrt = docType.includes('DRT');
+        const isSalaryOrAts = docType.includes('الراتب') || docType.includes('ATS');
+
+        const leaveSubType = isLeave ? document.getElementById('leaveSubType').value : '';
+        const leaveDuration = isLeave ? formatDurationArabic(document.getElementById('leaveDurationDays').value.trim()) : '';
+        const dateFrom = isDrt
+            ? cleanDate(document.getElementById('drtDate').value)
+            : (isLeave ? cleanDate(document.getElementById('dateFrom').value) : '');
+        const dateTo = isLeave ? cleanDate(document.getElementById('dateTo').value) : '';
+
+        const absenceType = isAbsence ? document.getElementById('absenceType').value : '';
+        const absDateOut = isAbsence ? cleanDate(document.getElementById('absDateOut').value) : '';
+        const absTimeOut = isAbsence ? cleanTime(document.getElementById('absTimeOut').value) : '';
+        const absDateIn = isAbsence ? cleanDate(document.getElementById('absDateIn').value) : '';
+        const absTimeIn = isAbsence ? cleanTime(document.getElementById('absTimeIn').value) : '';
+
+        const targetMonth = isSalaryOrAts ? document.getElementById('targetMonth').value.trim().slice(0, 60) : '';
+        const notes = document.getElementById('notes').value.trim().slice(0, 2000);
+
+        if (isLeave && dateFrom && dateTo && dateTo < dateFrom) {
+            showToast('تاريخ الاستئناف يجب أن يكون بعد تاريخ الخروج أو مساوياً له.', 'warn');
+            return;
+        }
+        if (isAbsence && absDateOut && absDateIn && absDateIn < absDateOut) {
+            showToast('تاريخ الدخول يجب أن يكون بعد تاريخ الخروج أو مساوياً له.', 'warn');
+            return;
+        }
+        if (!registeredProfile && !SSN_RE.test(formSsn)) {
+            showToast('صيغة رقم الضمان الاجتماعي غير صالحة (أرقام/أحرف إنجليزية ومسافات أو - فقط).', 'warn');
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.disabled = true;
+        btn.innerText = 'جاري الإرسال...';
+
+        try {
+            let user = auth.currentUser;
+            if (!user) user = await signInWithGoogle();
+            if (!user) {
+                showToast('يجب تسجيل الدخول بحساب Google لإرسال الطلب للإدارة.', 'warn');
+                return;
+            }
+
+            const empRef = doc(db, 'employees_directory', user.uid);
+            const empSnap = await getDoc(empRef);
+            const batch = writeBatch(db);
+            const reqRef = doc(collection(db, 'hr_requests'));
+
+            let identity = null;
+            if (empSnap.exists()) {
+                const existing = empSnap.data();
+                registeredProfile = existing;
+                let latestRoster = null;
+                try {
+                    const rSnap = await getDoc(doc(db, 'agency_roster', existing.matricule));
+                    if (rSnap.exists()) latestRoster = rSnap.data();
+                } catch (_) {}
+                if (!latestRoster) {
+                    showToast('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية. يُرجى مراجعة الإدارة.', 'err');
+                    return;
+                }
+                identity = {
+                    matricule: existing.matricule,
+                    fullName: latestRoster.fullName,
+                    jobTitle: latestRoster.jobTitle,
+                    adminStructure: latestRoster.adminStructure,
+                    socialSecurityNo: existing.socialSecurityNo || '',
+                    hireDate: latestRoster.hireDate || existing.hireDate || ''
+                };
+                batch.update(empRef, {
+                    fullName: identity.fullName,
+                    jobTitle: identity.jobTitle,
+                    adminStructure: identity.adminStructure,
+                    hireDate: identity.hireDate,
+                    empAddress,
+                    empPhone,
+                    updatedAt: serverTimestamp(),
+                    lastRequestAt: serverTimestamp(),
+                    lastRequestId: reqRef.id
+                });
+            } else {
+                if (!rosterEntry) {
+                    showToast('يرجى إدخال رقمك الوظيفي المعتمد والضغط على «جلب بياناتي» أولاً لتفعيل حسابك.', 'warn');
+                    return;
+                }
+                identity = {
+                    matricule: rosterEntry.matricule,
+                    fullName: rosterEntry.fullName,
+                    jobTitle: rosterEntry.jobTitle,
+                    adminStructure: rosterEntry.adminStructure,
+                    socialSecurityNo: formSsn,
+                    hireDate: rosterEntry.hireDate || formHireDate
+                };
+                batch.set(doc(db, 'matricule_claims', identity.matricule), {
+                    matricule: identity.matricule,
+                    ownerId: user.uid,
+                    createdAt: serverTimestamp()
+                });
+                batch.set(empRef, {
+                    ownerId: user.uid,
+                    matricule: identity.matricule,
+                    fullName: identity.fullName,
+                    jobTitle: identity.jobTitle,
+                    adminStructure: identity.adminStructure,
+                    socialSecurityNo: identity.socialSecurityNo,
+                    hireDate: identity.hireDate,
+                    empAddress,
+                    empPhone,
+                    updatedAt: serverTimestamp(),
+                    lastRequestAt: serverTimestamp(),
+                    lastRequestId: reqRef.id
+                });
+            }
+
+            // adminReply and refNumber are intentionally omitted on create (admin-only fields).
+            const reqPayload = {
+                ownerId: user.uid,
+                matricule: identity.matricule,
+                fullName: identity.fullName,
+                jobTitle: identity.jobTitle,
+                adminStructure: identity.adminStructure,
+                socialSecurityNo: identity.socialSecurityNo,
+                hireDate: identity.hireDate,
+                empAddress,
+                empPhone,
+                docType,
+                certPurpose: docType.includes('شهادة عمل') ? certPurpose : '',
+                leaveSubType,
+                leaveDuration,
+                dateFrom,
+                dateTo,
+                absenceType,
+                absDateOut,
+                absTimeOut,
+                absDateIn,
+                absTimeIn,
+                targetMonth,
+                notes,
+                status: 'قيد المعالجة',
+                createdAt: serverTimestamp()
+            };
+
+            batch.set(reqRef, reqPayload);
+            await batch.commit();
+
+            const saved = await getDoc(empRef);
+            if (saved.exists()) {
+                registeredProfile = saved.data();
+                applyProfileFields(registeredProfile, true, true, '✓ تم التحقق من ملفك الوظيفي وإرسال الطلب.');
+            }
+
+            showToast('تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'ok');
+            document.getElementById('notes').value = '';
+        } catch (err) {
+            handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
+            const code = err && err.code ? err.code : '';
+            if (code === 'permission-denied') {
+                showToast('تعذر إرسال الطلب: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية لدى الإدارة.', 'err');
+            } else {
+                showToast('تعذر إرسال الطلب؛ يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.', 'err');
+            }
+        } finally {
+            btn.disabled = false;
+            btn.innerText = 'إرسال الطلب للإدارة 🚀';
+        }
+    }
+
+    async function deleteMyPendingRequest(reqId) {
+        if (!currentUser || !REQ_ID_RE.test(String(reqId || ''))) return;
+        if (!confirm('هل تريد إلغاء وحذف هذا الطلب الذي لا يزال قيد المعالجة؟')) return;
+        try {
+            await deleteDoc(doc(db, 'hr_requests', reqId));
+            showToast('تم إلغاء الطلب بنجاح.', 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, 'hr_requests/' + reqId);
+            showToast('تعذر إلغاء الطلب.', 'err');
+        }
+    }
+
+    function renderRequests(items) {
+        const list = document.getElementById('myRequestsList');
+        const badge = document.getElementById('reqCountBadge');
+
+        if (!currentUser) {
+            badge.classList.add('hidden');
+            list.innerHTML = `<div style="color:#64748b;">سجّل الدخول بحساب Google لعرض طلباتك وحالتها مباشرة.</div>`;
+            return;
+        }
+
+        const sorted = items.slice().sort((a, b) => (toDateObj(b.createdAt)?.getTime() || 0) - (toDateObj(a.createdAt)?.getTime() || 0));
+
+        if (!sorted.length) {
+            badge.classList.add('hidden');
+            list.innerHTML = `<div style="color:#64748b;">لا توجد طلبات مسجلة حالياً.</div>`;
+            return;
+        }
+
+        badge.innerText = sorted.length;
+        badge.classList.remove('hidden');
+
+        list.innerHTML = sorted.map(data => {
+            const st = data.status || 'قيد المعالجة';
+            const isDone = st === 'تمت الطباعة والجاهزية' || st === 'تمت المعالجة والرد';
+            const isRejected = st === 'مرفوض';
+            const badgeCls = isDone ? 'done' : (isRejected ? 'rejected' : 'pending');
+            const itemCls = isDone ? 'status-done' : (isRejected ? 'status-rejected' : '');
+            const dt = toDateObj(data.createdAt);
+            const dateStr = dt ? dt.toLocaleDateString('ar-DZ') : '';
+            const refBlock = data.refNumber
+                ? `<span>المرجع: <strong>${escapeHtml(data.refNumber)}</strong></span>`
+                : '';
+            const replyBlock = data.adminReply
+                ? `<div style="margin-top:8px; padding:7px 9px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; color:#1e3a8a;"><strong>رد الإدارة:</strong> ${escapeHtml(data.adminReply)}</div>`
+                : '';
+            const cancelBtn = (st === 'قيد المعالجة' && REQ_ID_RE.test(String(data.id || '')))
+                ? `<button type="button" class="btn-cancel-req" data-action="cancel-request" data-id="${escapeHtml(data.id)}">إلغاء الطلب</button>`
+                : '';
+
+            return `
+                <div class="req-item ${itemCls}">
+                    <div class="req-top">
+                        <strong>${escapeHtml(data.docType)}</strong>
+                        <span class="badge ${badgeCls}">${escapeHtml(st)}</span>
+                    </div>
+                    <div class="req-meta">
+                        <span>الرقم الوظيفي: ${escapeHtml(data.matricule)}</span>
+                        <span>التاريخ: ${escapeHtml(dateStr)}</span>
+                        ${refBlock}
+                    </div>
+                    ${replyBlock}
+                    ${cancelBtn}
+                </div>`;
+        }).join('');
+    }
+
+    document.getElementById('myRequestsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action="cancel-request"]');
+        if (!btn) return;
+        const reqId = btn.dataset.id;
+        if (REQ_ID_RE.test(String(reqId || ''))) deleteMyPendingRequest(reqId);
+    });
+
+    function calculateResumeDate() {
+        const startStr = document.getElementById('dateFrom').value;
+        const days = parseInt(document.getElementById('leaveDurationDays').value, 10);
+        const hintEl = document.getElementById('resumeHint');
+        if (!startStr || !days || days <= 0) return;
+
+        const parts = startStr.split('-').map(Number);
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        dt.setDate(dt.getDate() + days);
+
+        let shifted = false;
+        while (dt.getDay() === 5 || dt.getDay() === 6) {
+            dt.setDate(dt.getDate() + 1);
+            shifted = true;
+        }
+
+        const yyyy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const dd = String(dt.getDate()).padStart(2, '0');
+        document.getElementById('dateTo').value = `${yyyy}-${mm}-${dd}`;
+
+        const dayNames = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+        hintEl.innerText = shifted
+            ? `تم حساب تاريخ الاستئناف أوتوماتيكياً وترحيله عن عطلة نهاية الأسبوع إلى يوم ${dayNames[dt.getDay()]} (${dd}-${mm}-${yyyy}).`
+            : `تاريخ الاستئناف المحسوب أوتوماتيكياً: يوم ${dayNames[dt.getDay()]} (${dd}-${mm}-${yyyy}).`;
+    }
+
+    function syncAbsenceReturnDate() {
+        const outStr = document.getElementById('absDateOut').value;
+        const absType = document.getElementById('absenceType').value;
+        if (!outStr) return;
+
+        if (absType.includes('أثناء أوقات العمل')) {
+            document.getElementById('absDateIn').value = outStr;
+        } else {
+            const parts = outStr.split('-').map(Number);
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            dt.setDate(dt.getDate() + 1);
+            while (dt.getDay() === 5 || dt.getDay() === 6) dt.setDate(dt.getDate() + 1);
+            const yyyy = dt.getFullYear();
+            const mm = String(dt.getMonth() + 1).padStart(2, '0');
+            const dd = String(dt.getDate()).padStart(2, '0');
+            document.getElementById('absDateIn').value = `${yyyy}-${mm}-${dd}`;
+        }
+    }
+
+    function toggleExtraFields() {
+        const type = document.getElementById('docType').value;
+        document.getElementById('workCertFields').classList.add('hidden');
+        document.getElementById('leaveFields').classList.add('hidden');
+        document.getElementById('absenceFields').classList.add('hidden');
+        document.getElementById('drtField').classList.add('hidden');
+        document.getElementById('monthField').classList.add('hidden');
+
+        if (type.includes('شهادة عمل')) document.getElementById('workCertFields').classList.remove('hidden');
+        else if (type.includes('طلب عطلة') || type.includes('سند عطلة')) {
+            document.getElementById('leaveFields').classList.remove('hidden');
+            document.getElementById('leaveSubType').value = type.includes('سند عطلة') ? 'عطلة تعويضية' : 'سنوية';
+        } else if (type.includes('رخصة غياب')) {
+            document.getElementById('absenceFields').classList.remove('hidden');
+            toggleAbsenceTime();
+        } else if (type.includes('DRT')) document.getElementById('drtField').classList.remove('hidden');
+        else if (type.includes('الراتب') || type.includes('ATS')) document.getElementById('monthField').classList.remove('hidden');
+    }
+
+    function toggleAbsenceTime() {
+        const absType = document.getElementById('absenceType').value;
+        const isHourly = absType.includes('أثناء أوقات العمل');
+        document.getElementById('absTimeOutDiv').style.display = isHourly ? 'block' : 'none';
+        document.getElementById('absTimeInDiv').style.display = isHourly ? 'block' : 'none';
+        syncAbsenceReturnDate();
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        currentUser = user || null;
+        registeredProfile = null;
+        rosterEntry = null;
+        setConnectionStatus();
+
+        if (unsubscribeRequests) { try { unsubscribeRequests(); } catch (_) {} unsubscribeRequests = null; }
+        lastCloudRequests = [];
+
+        if (!user) {
+            document.getElementById('matricule').readOnly = false;
+            document.getElementById('empHireInput').readOnly = false;
+            document.getElementById('socialSecurityNo').readOnly = false;
+            renderRequests([]);
+            return;
+        }
+
+        try {
+            const logoSnap = await getDoc(doc(db, 'settings', 'branding'));
+            if (logoSnap.exists()) {
+                const logoUrl = logoSnap.data().logoDataUrl;
+                if (logoUrl && isSafeImageUrl(logoUrl)) {
+                    const box = document.getElementById('portalLogoBox');
+                    if (box) {
+                        const img = document.createElement('img');
+                        img.src = logoUrl;
+                        img.alt = 'شعار الوكالة';
+                        img.style.cssText = 'max-height:86px;max-width:160px;object-fit:contain;margin:0 auto 8px auto;display:block;';
+                        box.innerHTML = '';
+                        box.appendChild(img);
+                    }
+                }
+            }
+        } catch (err) {
+            handleFirestoreError(err, OperationType.GET, 'settings/branding');
+        }
+
+        try {
+            const profSnap = await getDoc(doc(db, 'employees_directory', user.uid));
+            if (profSnap.exists()) {
+                registeredProfile = profSnap.data();
+                applyProfileFields(registeredProfile, true, true, '✓ تم جلب ملفك الوظيفي الموثّق بحسابك.');
+            } else {
+                document.getElementById('matricule').readOnly = false;
+                document.getElementById('empHireInput').readOnly = false;
+                document.getElementById('socialSecurityNo').readOnly = false;
+            }
+        } catch (err) {
+            handleFirestoreError(err, OperationType.GET, 'employees_directory/' + user.uid);
+        }
+
+        const reqQuery = query(
+            collection(db, 'hr_requests'),
+            where('ownerId', '==', user.uid),
+            orderBy('createdAt', 'desc'),
+            limit(50)
+        );
+        unsubscribeRequests = onSnapshot(
+            reqQuery,
+            (snapshot) => {
+                const rows = [];
+                snapshot.forEach(docSnap => {
+                    rows.push(Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' })));
+                });
+                lastCloudRequests = rows;
+                renderRequests(lastCloudRequests);
+            },
+            (err) => {
+                handleFirestoreError(err, OperationType.LIST, 'hr_requests');
+                showToast('تعذر تحميل سجل الطلبات حالياً.', 'warn');
+            }
+        );
+    });
+
+    window.addEventListener('online', setConnectionStatus);
+    window.addEventListener('offline', setConnectionStatus);
+
+    window.lookupEmployee = lookupEmployee;
+    window.saveMyEmployeeInfo = saveMyEmployeeInfo;
+    window.toggleExtraFields = toggleExtraFields;
+    window.calculateResumeDate = calculateResumeDate;
+    window.toggleAbsenceTime = toggleAbsenceTime;
+    window.syncAbsenceReturnDate = syncAbsenceReturnDate;
+    window.sendRequest = sendRequest;
+    window.handleAuthClick = handleAuthClick;
+
+    setConnectionStatus();
+</script>
+</body>
+</html>
