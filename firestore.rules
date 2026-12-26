@@ -297,32 +297,22 @@ service cloud.firestore {
         );
     }
 
-    function isValidRequestCooldown(empPath, requestId) {
-      let empBefore = get(empPath).data;
-      return empBefore.get('lastRequestId', '') != requestId
-        && (
-          !('lastRequestAt' in empBefore)
-          || request.time >= empBefore.lastRequestAt + duration.value(10, 's')
-        );
-    }
-
-    function isValidRequestBatchLinks(requestId, data, empPath) {
-      let empAfter = getAfter(empPath).data;
-      let claimPath = /databases/$(database)/documents/matricule_claims/$(data.matricule);
-      return empAfter.matricule == data.matricule
-        && empAfter.fullName == data.fullName
-        && empAfter.jobTitle == data.jobTitle
-        && empAfter.adminStructure == data.adminStructure
-        && empAfter.get('socialSecurityNo', '') == data.get('socialSecurityNo', '')
-        && empAfter.get('hireDate', '') == data.get('hireDate', '')
-        && empAfter.get('empAddress', '') == data.get('empAddress', '')
-        && empAfter.get('empPhone', '') == data.get('empPhone', '')
-        && 'lastRequestAt' in empAfter
-        && empAfter.lastRequestAt == request.time
-        && empAfter.get('lastRequestId', '') == requestId
-        && existsAfter(claimPath)
-        && getAfter(claimPath).data.ownerId == request.auth.uid
-        && (!exists(empPath) || isValidRequestCooldown(empPath, requestId));
+    function isValidRequestLinks(requestId, data, empPath, claimPath) {
+      let emp = get(empPath).data;
+      return emp.matricule == data.matricule
+        && emp.fullName == data.fullName
+        && emp.jobTitle == data.jobTitle
+        && emp.adminStructure == data.adminStructure
+        && emp.get('socialSecurityNo', '') == data.get('socialSecurityNo', '')
+        && emp.get('hireDate', '') == data.get('hireDate', '')
+        && emp.get('empAddress', '') == data.get('empAddress', '')
+        && emp.get('empPhone', '') == data.get('empPhone', '')
+        && 'lastRequestAt' in emp
+        && emp.lastRequestAt is timestamp
+        && request.time <= emp.lastRequestAt + duration.value(30, 's')
+        && emp.get('lastRequestId', '') == requestId
+        && exists(claimPath)
+        && get(claimPath).data.ownerId == request.auth.uid;
     }
 
     function isValidRequestCreate(requestId, data) {
@@ -336,11 +326,12 @@ service cloud.firestore {
         && data.createdAt == request.time
         && isAllowedByRoster(data.matricule)
         && matchesRosterFields(data)
-        && existsAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
-        && isValidRequestBatchLinks(
+        && exists(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
+        && isValidRequestLinks(
           requestId,
           data,
-          /databases/$(database)/documents/employees_directory/$(request.auth.uid)
+          /databases/$(database)/documents/employees_directory/$(request.auth.uid),
+          /databases/$(database)/documents/matricule_claims/$(data.matricule)
         );
     }
 

@@ -1083,9 +1083,8 @@
                 hireDate: latestRoster.hireDate || existing.hireDate || ''
             };
 
-            const batch = writeBatch(db);
             const reqRef = doc(collection(db, 'hr_requests'));
-            batch.update(empRef, {
+            await withTimeout(updateDoc(empRef, {
                 fullName: identity.fullName,
                 jobTitle: identity.jobTitle,
                 adminStructure: identity.adminStructure,
@@ -1095,7 +1094,7 @@
                 updatedAt: serverTimestamp(),
                 lastRequestAt: serverTimestamp(),
                 lastRequestId: reqRef.id
-            });
+            }));
 
             // adminReply and refNumber are intentionally omitted on create (admin-only fields).
             const reqPayload = {
@@ -1125,8 +1124,7 @@
                 createdAt: serverTimestamp()
             };
 
-            batch.set(reqRef, reqPayload);
-            await withTimeout(batch.commit());
+            await withTimeout(setDoc(reqRef, reqPayload));
 
             registeredProfile = Object.assign({}, existing, identity, { empAddress, empPhone });
             applyProfileFields(registeredProfile, true, true, '✓ تم التحقق من ملفك الوظيفي وإرسال الطلب.');
