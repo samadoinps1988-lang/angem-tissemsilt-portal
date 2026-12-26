@@ -232,7 +232,13 @@ service cloud.firestore {
         && isCleanDocTypeFields(data);
     }
 
+    function isClaimOwned(claimPath) {
+      return (exists(claimPath) && get(claimPath).data.ownerId == request.auth.uid)
+        || (!exists(claimPath) && existsAfter(claimPath) && getAfter(claimPath).data.ownerId == request.auth.uid);
+    }
+
     function isValidEmployeeCreate(uid, data) {
+      let claimPath = /databases/$(database)/documents/matricule_claims/$(data.matricule);
       return isVerifiedUser()
         && uid == request.auth.uid
         && uid.matches('^[A-Za-z0-9_-]{1,128}$')
@@ -243,9 +249,7 @@ service cloud.firestore {
         && (!('lastRequestAt' in data) || (data.lastRequestAt == request.time && 'lastRequestId' in data))
         && isAllowedByRoster(data.matricule)
         && matchesRosterFields(data)
-        && !exists(/databases/$(database)/documents/matricule_claims/$(data.matricule))
-        && existsAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule))
-        && getAfter(/databases/$(database)/documents/matricule_claims/$(data.matricule)).data.ownerId == request.auth.uid;
+        && isClaimOwned(claimPath);
     }
 
     function isValidEmployeeOwnerUpdate(uid, data) {
@@ -383,9 +387,6 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && isAllowedByRoster(matricule)
           && !exists(/databases/$(database)/documents/matricule_claims/$(matricule))
-          && existsAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
-          && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.matricule == matricule
-          && getAfter(/databases/$(database)/documents/employees_directory/$(request.auth.uid)).data.ownerId == request.auth.uid
         )
         || (
           isAdmin()
