@@ -989,23 +989,23 @@
                 return;
             }
 
+            const withTimeout = (promise, ms = 15000) => Promise.race([
+                promise,
+                new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'deadline-exceeded' })), ms))
+            ]);
+
             let failStage = 'request';
             const empRef = doc(db, 'employees_directory', user.uid);
-            let empSnap = await getDoc(empRef);
+            let empSnap = await withTimeout(getDoc(empRef));
+            let existing = empSnap.exists() ? empSnap.data() : null;
 
-            if (!empSnap.exists()) {
+            if (!existing) {
                 if (!rosterEntry) {
                     showToast('يرجى إدخال رقمك الوظيفي المعتمد والضغط على «جلب بياناتي» أولاً لتفعيل حسابك.', 'warn');
                     return;
                 }
                 failStage = 'activation';
-                const initBatch = writeBatch(db);
-                initBatch.set(doc(db, 'matricule_claims', rosterEntry.matricule), {
-                    matricule: rosterEntry.matricule,
-                    ownerId: user.uid,
-                    createdAt: serverTimestamp()
-                });
-                initBatch.set(empRef, {
+                const initProfile = {
                     ownerId: user.uid,
                     matricule: rosterEntry.matricule,
                     fullName: rosterEntry.fullName,
@@ -1016,19 +1016,28 @@
                     empAddress,
                     empPhone,
                     updatedAt: serverTimestamp()
+                };
+                const initBatch = writeBatch(db);
+                initBatch.set(doc(db, 'matricule_claims', rosterEntry.matricule), {
+                    matricule: rosterEntry.matricule,
+                    ownerId: user.uid,
+                    createdAt: serverTimestamp()
                 });
-                await initBatch.commit();
-                empSnap = await getDoc(empRef);
+                initBatch.set(empRef, initProfile);
+                await withTimeout(initBatch.commit());
+                existing = initProfile;
+                registeredProfile = initProfile;
             }
 
             failStage = 'request';
-            const existing = empSnap.data();
             registeredProfile = existing;
-            let latestRoster = null;
-            try {
-                const rSnap = await getDoc(doc(db, 'agency_roster', existing.matricule));
-                if (rSnap.exists()) latestRoster = rSnap.data();
-            } catch (_) {}
+            let latestRoster = rosterEntry || null;
+            if (!latestRoster || latestRoster.matricule !== existing.matricule) {
+                try {
+                    const rSnap = await withTimeout(getDoc(doc(db, 'agency_roster', existing.matricule)));
+                    if (rSnap.exists()) latestRoster = rSnap.data();
+                } catch (_) {}
+            }
             if (!latestRoster) {
                 showToast('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية. يُرجى مراجعة الإدارة.', 'err');
                 return;
@@ -1086,13 +1095,10 @@
             };
 
             batch.set(reqRef, reqPayload);
-            await batch.commit();
+            await withTimeout(batch.commit());
 
-            const saved = await getDoc(empRef);
-            if (saved.exists()) {
-                registeredProfile = saved.data();
-                applyProfileFields(registeredProfile, true, true, '✓ تم التحقق من ملفك الوظيفي وإرسال الطلب.');
-            }
+            registeredProfile = Object.assign({}, existing, identity, { empAddress, empPhone });
+            applyProfileFields(registeredProfile, true, true, '✓ تم التحقق من ملفك الوظيفي وإرسال الطلب.');
 
             showToast('تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'ok');
             document.getElementById('notes').value = '';
@@ -1106,6 +1112,8 @@
                         : 'تعذر إرسال الطلب: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية لدى الإدارة.',
                     'err'
                 );
+            } else if (code === 'deadline-exceeded') {
+                showToast('استغرق الاتصال بالخادم وقتاً طويلاً. تأكد من قوة الإنترنت وأعد المحاولة.', 'warn');
             } else {
                 showToast('تعذر إرسال الطلب؛ يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.', 'err');
             }
