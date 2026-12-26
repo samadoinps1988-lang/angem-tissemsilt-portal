@@ -989,6 +989,7 @@
         btn.innerText = 'جاري الإرسال...';
         setSubmitStatus('جاري التحقق من الحساب وإرسال الطلب...', 'msg-warn');
 
+        let failStage = 'request';
         try {
             let user = auth.currentUser;
             if (!user) user = await signInWithGoogle();
@@ -1003,7 +1004,6 @@
                 new Promise((_, reject) => setTimeout(() => reject(Object.assign(new Error('timeout'), { code: 'deadline-exceeded' })), ms))
             ]);
 
-            let failStage = 'request';
             const empRef = doc(db, 'employees_directory', user.uid);
             let empSnap = await withTimeout(getDoc(empRef));
             let existing = empSnap.exists() ? empSnap.data() : null;
