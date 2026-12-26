@@ -989,76 +989,73 @@
                 return;
             }
 
+            let failStage = 'request';
             const empRef = doc(db, 'employees_directory', user.uid);
-            const empSnap = await getDoc(empRef);
-            const batch = writeBatch(db);
-            const reqRef = doc(collection(db, 'hr_requests'));
+            let empSnap = await getDoc(empRef);
 
-            let identity = null;
-            if (empSnap.exists()) {
-                const existing = empSnap.data();
-                registeredProfile = existing;
-                let latestRoster = null;
-                try {
-                    const rSnap = await getDoc(doc(db, 'agency_roster', existing.matricule));
-                    if (rSnap.exists()) latestRoster = rSnap.data();
-                } catch (_) {}
-                if (!latestRoster) {
-                    showToast('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية. يُرجى مراجعة الإدارة.', 'err');
-                    return;
-                }
-                identity = {
-                    matricule: existing.matricule,
-                    fullName: latestRoster.fullName,
-                    jobTitle: latestRoster.jobTitle,
-                    adminStructure: latestRoster.adminStructure,
-                    socialSecurityNo: existing.socialSecurityNo || '',
-                    hireDate: latestRoster.hireDate || existing.hireDate || ''
-                };
-                batch.update(empRef, {
-                    fullName: identity.fullName,
-                    jobTitle: identity.jobTitle,
-                    adminStructure: identity.adminStructure,
-                    hireDate: identity.hireDate,
-                    empAddress,
-                    empPhone,
-                    updatedAt: serverTimestamp(),
-                    lastRequestAt: serverTimestamp(),
-                    lastRequestId: reqRef.id
-                });
-            } else {
+            if (!empSnap.exists()) {
                 if (!rosterEntry) {
                     showToast('يرجى إدخال رقمك الوظيفي المعتمد والضغط على «جلب بياناتي» أولاً لتفعيل حسابك.', 'warn');
                     return;
                 }
-                identity = {
+                failStage = 'activation';
+                const initBatch = writeBatch(db);
+                initBatch.set(doc(db, 'matricule_claims', rosterEntry.matricule), {
+                    matricule: rosterEntry.matricule,
+                    ownerId: user.uid,
+                    createdAt: serverTimestamp()
+                });
+                initBatch.set(empRef, {
+                    ownerId: user.uid,
                     matricule: rosterEntry.matricule,
                     fullName: rosterEntry.fullName,
                     jobTitle: rosterEntry.jobTitle,
                     adminStructure: rosterEntry.adminStructure,
                     socialSecurityNo: formSsn,
-                    hireDate: rosterEntry.hireDate || formHireDate
-                };
-                batch.set(doc(db, 'matricule_claims', identity.matricule), {
-                    matricule: identity.matricule,
-                    ownerId: user.uid,
-                    createdAt: serverTimestamp()
-                });
-                batch.set(empRef, {
-                    ownerId: user.uid,
-                    matricule: identity.matricule,
-                    fullName: identity.fullName,
-                    jobTitle: identity.jobTitle,
-                    adminStructure: identity.adminStructure,
-                    socialSecurityNo: identity.socialSecurityNo,
-                    hireDate: identity.hireDate,
+                    hireDate: rosterEntry.hireDate || formHireDate,
                     empAddress,
                     empPhone,
-                    updatedAt: serverTimestamp(),
-                    lastRequestAt: serverTimestamp(),
-                    lastRequestId: reqRef.id
+                    updatedAt: serverTimestamp()
                 });
+                await initBatch.commit();
+                empSnap = await getDoc(empRef);
             }
+
+            failStage = 'request';
+            const existing = empSnap.data();
+            registeredProfile = existing;
+            let latestRoster = null;
+            try {
+                const rSnap = await getDoc(doc(db, 'agency_roster', existing.matricule));
+                if (rSnap.exists()) latestRoster = rSnap.data();
+            } catch (_) {}
+            if (!latestRoster) {
+                showToast('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية. يُرجى مراجعة الإدارة.', 'err');
+                return;
+            }
+
+            const identity = {
+                matricule: existing.matricule,
+                fullName: latestRoster.fullName,
+                jobTitle: latestRoster.jobTitle,
+                adminStructure: latestRoster.adminStructure,
+                socialSecurityNo: existing.socialSecurityNo || '',
+                hireDate: latestRoster.hireDate || existing.hireDate || ''
+            };
+
+            const batch = writeBatch(db);
+            const reqRef = doc(collection(db, 'hr_requests'));
+            batch.update(empRef, {
+                fullName: identity.fullName,
+                jobTitle: identity.jobTitle,
+                adminStructure: identity.adminStructure,
+                hireDate: identity.hireDate,
+                empAddress,
+                empPhone,
+                updatedAt: serverTimestamp(),
+                lastRequestAt: serverTimestamp(),
+                lastRequestId: reqRef.id
+            });
 
             // adminReply and refNumber are intentionally omitted on create (admin-only fields).
             const reqPayload = {
@@ -1103,7 +1100,12 @@
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : '';
             if (code === 'permission-denied') {
-                showToast('تعذر إرسال الطلب: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية لدى الإدارة.', 'err');
+                showToast(
+                    failStage === 'activation'
+                        ? 'تعذر تفعيل الحساب: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.'
+                        : 'تعذر إرسال الطلب: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية لدى الإدارة.',
+                    'err'
+                );
             } else {
                 showToast('تعذر إرسال الطلب؛ يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.', 'err');
             }
