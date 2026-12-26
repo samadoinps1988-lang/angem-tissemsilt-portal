@@ -552,6 +552,7 @@
         <textarea id="notes" rows="3" maxlength="2000" placeholder="اكتب أي تفاصيل إضافية هنا..."></textarea>
 
         <button type="button" id="submitBtn" class="btn-submit" onclick="sendRequest()">إرسال الطلب للإدارة 🚀</button>
+        <div id="submitStatusMsg" class="lookup-msg" style="margin-top:10px; text-align:center;"></div>
     </div>
 
     <div class="status-box">
@@ -978,13 +979,21 @@
         }
 
         const btn = document.getElementById('submitBtn');
+        const statusEl = document.getElementById('submitStatusMsg');
+        const setSubmitStatus = (msg, cls) => {
+            if (!statusEl) return;
+            statusEl.className = 'lookup-msg ' + cls;
+            statusEl.innerText = msg;
+        };
         btn.disabled = true;
         btn.innerText = 'جاري الإرسال...';
+        setSubmitStatus('جاري التحقق من الحساب وإرسال الطلب...', 'msg-warn');
 
         try {
             let user = auth.currentUser;
             if (!user) user = await signInWithGoogle();
             if (!user) {
+                setSubmitStatus('يجب تسجيل الدخول بحساب Google لإرسال الطلب للإدارة.', 'msg-warn');
                 showToast('يجب تسجيل الدخول بحساب Google لإرسال الطلب للإدارة.', 'warn');
                 return;
             }
@@ -1001,6 +1010,7 @@
 
             if (!existing) {
                 if (!rosterEntry) {
+                    setSubmitStatus('يرجى إدخال رقمك الوظيفي المعتمد والضغط على «جلب بياناتي» أولاً.', 'msg-warn');
                     showToast('يرجى إدخال رقمك الوظيفي المعتمد والضغط على «جلب بياناتي» أولاً لتفعيل حسابك.', 'warn');
                     return;
                 }
@@ -1039,6 +1049,7 @@
                 } catch (_) {}
             }
             if (!latestRoster) {
+                setSubmitStatus('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية.', 'msg-err');
                 showToast('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية. يُرجى مراجعة الإدارة.', 'err');
                 return;
             }
@@ -1100,23 +1111,21 @@
             registeredProfile = Object.assign({}, existing, identity, { empAddress, empPhone });
             applyProfileFields(registeredProfile, true, true, '✓ تم التحقق من ملفك الوظيفي وإرسال الطلب.');
 
+            setSubmitStatus('✓ تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'msg-ok');
             showToast('تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'ok');
             document.getElementById('notes').value = '';
         } catch (err) {
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
-            const code = err && err.code ? err.code : '';
-            if (code === 'permission-denied') {
-                showToast(
-                    failStage === 'activation'
-                        ? 'تعذر تفعيل الحساب: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.'
-                        : 'تعذر إرسال الطلب: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية لدى الإدارة.',
-                    'err'
-                );
-            } else if (code === 'deadline-exceeded') {
-                showToast('استغرق الاتصال بالخادم وقتاً طويلاً. تأكد من قوة الإنترنت وأعد المحاولة.', 'warn');
-            } else {
-                showToast('تعذر إرسال الطلب؛ يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.', 'err');
-            }
+            const code = err && err.code ? err.code : 'unknown';
+            const msgText = code === 'permission-denied'
+                ? (failStage === 'activation'
+                    ? `تعذر تفعيل الحساب [${code}]: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.`
+                    : `تعذر إرسال الطلب [${code}]: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية.`)
+                : code === 'deadline-exceeded'
+                    ? `استغرق الاتصال بالخادم وقتاً طويلاً [${failStage} / timeout]. تأكد من قوة الإنترنت وأعد المحاولة.`
+                    : `تعذر إرسال الطلب [${failStage} / ${code}]: يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.`;
+            setSubmitStatus(msgText, 'msg-err');
+            showToast(msgText, code === 'deadline-exceeded' ? 'warn' : 'err');
         } finally {
             btn.disabled = false;
             btn.innerText = 'إرسال الطلب للإدارة 🚀';
