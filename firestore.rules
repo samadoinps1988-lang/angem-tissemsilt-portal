@@ -300,16 +300,6 @@ service cloud.firestore {
     function isValidRequestLinks(requestId, data, empPath, claimPath) {
       let emp = get(empPath).data;
       return emp.matricule == data.matricule
-        && emp.fullName == data.fullName
-        && emp.jobTitle == data.jobTitle
-        && emp.adminStructure == data.adminStructure
-        && emp.get('socialSecurityNo', '') == data.get('socialSecurityNo', '')
-        && emp.get('hireDate', '') == data.get('hireDate', '')
-        && emp.get('empAddress', '') == data.get('empAddress', '')
-        && emp.get('empPhone', '') == data.get('empPhone', '')
-        && 'lastRequestAt' in emp
-        && emp.lastRequestAt is timestamp
-        && request.time <= emp.lastRequestAt + duration.value(30, 's')
         && emp.get('lastRequestId', '') == requestId
         && exists(claimPath)
         && get(claimPath).data.ownerId == request.auth.uid;
