@@ -822,6 +822,18 @@
             const rosterSnap = await getDoc(doc(db, 'agency_roster', matricule));
             if (rosterSnap.exists()) {
                 rosterEntry = rosterSnap.data();
+                const authEmail = String(rosterEntry.authorizedEmail || '').trim().toLowerCase();
+                const userEmail = String(user.email || '').trim().toLowerCase();
+                if (!authEmail || authEmail !== userEmail) {
+                    applyProfileFields(
+                        rosterEntry,
+                        Boolean(rosterEntry.hireDate),
+                        false,
+                        '⚠ البريد المعتمد لهذا الرقم (' + (authEmail || 'غير محدد') + ') لا يطابق بريدك الحالي (' + userEmail + '). حدّث البريد في القائمة الرسمية بلوحة الإدارة لتفعيل الإرسال.'
+                    );
+                    statusEl.className = 'lookup-msg msg-warn';
+                    return;
+                }
                 applyProfileFields(
                     rosterEntry,
                     Boolean(rosterEntry.hireDate),
