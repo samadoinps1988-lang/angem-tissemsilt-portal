@@ -1027,6 +1027,7 @@
                     empPhone,
                     updatedAt: serverTimestamp()
                 };
+                failStage = 'claim';
                 const claimRef = doc(db, 'matricule_claims', rosterEntry.matricule);
                 let claimExistsForSelf = false;
                 try {
@@ -1040,6 +1041,7 @@
                         createdAt: serverTimestamp()
                     }));
                 }
+                failStage = 'profile';
                 await withTimeout(setDoc(empRef, initProfile));
                 existing = initProfile;
                 registeredProfile = initProfile;
@@ -1124,9 +1126,9 @@
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : 'unknown';
             const msgText = code === 'permission-denied'
-                ? (failStage === 'activation'
-                    ? `تعذر تفعيل الحساب [${code}]: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.`
-                    : `تعذر إرسال الطلب [${code}]: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية.`)
+                ? ((failStage === 'claim' || failStage === 'profile')
+                    ? `تعذر تفعيل الحساب [${failStage} / ${code}]: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.`
+                    : `تعذر إرسال الطلب [${failStage} / ${code}]: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية.`)
                 : code === 'deadline-exceeded'
                     ? `استغرق الاتصال بالخادم وقتاً طويلاً [${failStage} / timeout]. تأكد من قوة الإنترنت وأعد المحاولة.`
                     : `تعذر إرسال الطلب [${failStage} / ${code}]: يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.`;
