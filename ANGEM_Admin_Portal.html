@@ -148,9 +148,10 @@
         .doc-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 12.5pt; }
         .doc-table th, .doc-table td { border: 1px solid #334155; padding: 8px 12px; text-align: right; }
         .doc-table th { background: #f1f5f9; width: 34%; font-weight: bold; }
-        .doc-signatures { display: flex; justify-content: space-between; margin-top: 40px; border: 2px solid #0D478A; border-radius: 6px; padding: 14px 18px 56px; font-weight: bold; font-size: 13pt; text-align: center; }
-        .doc-sig-box { min-width: 210px; }
-        .doc-sig-name { margin-top: 48px; font-weight: bold; }
+        .doc-signatures { display: flex; justify-content: stretch; margin-top: 40px; border: 2px solid #0D478A; font-weight: bold; font-size: 13pt; text-align: center; }
+        .doc-sig-box { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 8px; }
+        .doc-sig-box + .doc-sig-box { border-right: 2px solid #0D478A; }
+        .doc-sig-name { flex: 1; min-height: 80px; margin-top: 8px; padding-top: 8px; border-top: 2px solid #0D478A; font-weight: bold; }
         .doc-edit-hint { text-align: center; font-size: 12px; color: #475569; margin-bottom: 10px; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
 
         .load-more-wrap { text-align: center; margin-top: 14px; }
@@ -970,7 +971,7 @@
 
         let title = '';
         let body = '';
-        let sigs = `<div class="doc-signatures"><div class="doc-sig-box"></div><div class="doc-sig-box">${dirTitle}<div class="doc-sig-name">${dirName}</div></div></div>`;
+        let sigs = `<div class="doc-signatures"><div class="doc-sig-box"><div class="doc-sig-name"></div></div><div class="doc-sig-box">${dirTitle}<div class="doc-sig-name">${dirName}</div></div></div>`;
         const dt = String(r.docType || '');
 
         if (dt.includes('شهادة عمل')) {
@@ -1012,7 +1013,7 @@
                 </table>`;
             sigs = isSanad
                 ? `<div class="doc-signatures" style="justify-content:flex-start;"><div class="doc-sig-box">المدير الولائي للوكالة<div class="doc-sig-name">${dirName}</div></div></div>`
-                : `<div class="doc-signatures"><div class="doc-sig-box">المعني<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">مدير الوكالة الولائية<div class="doc-sig-name">${dirName}</div></div><div class="doc-sig-box">المدير الجهوي</div></div>`;
+                : `<div class="doc-signatures"><div class="doc-sig-box">المعني<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">مدير الوكالة الولائية<div class="doc-sig-name">${dirName}</div></div><div class="doc-sig-box">المدير الجهوي<div class="doc-sig-name"></div></div></div>`;
         } else if (dt.includes('رخصة غياب')) {
             const isHourly = String(r.absenceType || '').includes('أثناء أوقات العمل');
             const box = (on) => `<span style="display:inline-block;width:16px;height:16px;border:1.5px solid #000;vertical-align:middle;margin-left:8px;text-align:center;line-height:15px;font-weight:700;">${on ? '✔' : ''}</span>`;
@@ -1034,7 +1035,7 @@
                     <div>السبب: ${dots(escapeHtml(r.notes || ''), 420)}</div>
                     <div>${dots('', 520)}</div><div>${dots('', 520)}</div>
                 </div>
-                <div class="doc-signatures" style="margin-top:30px;"><div class="doc-sig-box">المعني بالأمر</div><div class="doc-sig-box">مكلف بالإدارة والوسائل</div></div>
+                <div class="doc-signatures" style="margin-top:30px;"><div class="doc-sig-box">المعني بالأمر<div class="doc-sig-name"></div></div><div class="doc-sig-box">مكلف بالإدارة والوسائل<div class="doc-sig-name"></div></div></div>
                 <div style="text-align:center;margin-top:40px;font-weight:700;">مدير الوكالة الولائية</div>`;
             return;
         } else if (dt.includes('DRT')) {
