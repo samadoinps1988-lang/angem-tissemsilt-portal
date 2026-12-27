@@ -970,7 +970,7 @@
         const empPhone = escapeHtml(r.empPhone || '...................');
         const purpose = escapeHtml(r.certPurpose || 'استكمال ملف إداري');
 
-        const headerHtml = `
+        let headerHtml = `
             <div class="doc-top"><div class="doc-logo">${logoHtml()}</div><div class="doc-republic">الجمهورية الجزائرية الديمقراطية الشعبية<br>
                 وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة</div></div><div class="doc-header-flex"><div class="doc-agency">الوكالة الوطنية لتسيير القرض المصغر<br>الفرع الجهوي تيارت<br>الوكالة الولائية تيسمسيلت</div></div>
             <div class="doc-meta-line"><span>الرقم: ${refDisplay}</span><span>تيسمسيلت في: ${todayStr}</span></div>
@@ -996,6 +996,7 @@
                     <p>سُلّمت هذه الشهادة للمعني(ة) بناءً على طلبه(ها) لاستعمالها في: <strong>${purpose}</strong>، وفي حدود ما يسمح به القانون.</p>`;
             } else {
                 title = 'طــلــب شــهــادة عــمــل';
+                headerHtml = `<div style="text-align:left;font-weight:bold;margin-bottom:14px;">تيسمسيلت في: ${todayStr}</div>`;
                 body = `<div style="line-height:2;">
                     <div><strong>الاسم واللقب:</strong> ${empName}</div>
                     <div><strong>الرتبة أو الوظيفة:</strong> ${empJob}</div>
