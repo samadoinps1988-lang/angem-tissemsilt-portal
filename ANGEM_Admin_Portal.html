@@ -995,15 +995,20 @@
                     <p>يزاول(تزاول) مهامه(ها) بصفة فعلية ومستمرة على مستوى مصالحنا منذ التاريخ المذكور أعلاه وإلى غاية يومنا هذا.</p>
                     <p>سُلّمت هذه الشهادة للمعني(ة) بناءً على طلبه(ها) لاستعمالها في: <strong>${purpose}</strong>، وفي حدود ما يسمح به القانون.</p>`;
             } else {
-                title = 'طـلـب خـطـي لاسـتـخـراج شـهـادة عـمـل';
-                body = `<p><strong>من الموظف(ة):</strong> ${empName} (الرقم الوظيفي: ${empMat})</p>
-                    <p><strong>الوظيفة:</strong> ${empJob} — ${empStruct}</p>
-                    <p><strong>العنوان:</strong> ${empAddr} &nbsp;|&nbsp; <strong>الهاتف:</strong> ${empPhone}</p>
-                    <p style="margin-top:20px;"><strong>إلى السيد:</strong> ${dirTitle}</p>
-                    <p><strong>الموضوع:</strong> طلب شهادة عمل.</p>
-                    <p>لي عظيم الشرف أن أتقدم إلى سيادتكم بهذا الطلب راجياً منكم التفضل بمنحي شهادة عمل تخصني، وذلك من أجل: <strong>${purpose}</strong>.</p>
-                    <p>وفي انتظار قبول طلبي، تقبلوا مني سيدي المدير فائق عبارات الاحترام والتقدير.</p>`;
-                sigs = `<div class="doc-signatures"><div class="doc-sig-box">تأشيرة الإدارة<div class="doc-sig-name"></div></div><div class="doc-sig-box">إمضاء المعني(ة)<div class="doc-sig-name">${empName}</div></div></div>`;
+                title = 'طــلــب شــهــادة عــمــل';
+                body = `<div style="line-height:2;">
+                    <div><strong>الاسم واللقب:</strong> ${empName}</div>
+                    <div><strong>الرتبة أو الوظيفة:</strong> ${empJob}</div>
+                    <div><strong>الهيئة المستخدمة:</strong> الوكالة الوطنية لتسيير القرض المصغر — ${empStruct}</div>
+                    <div><strong>العنوان:</strong> ${empAddr}</div>
+                    <div><strong>رقم الهاتف:</strong> ${empPhone}</div>
+                    </div>
+                    <p style="margin-top:14px;"><strong>إلى السيد:</strong> ${dirTitle}</p>
+                    <p><strong style="border:1.5px solid #b91c1c;color:#b91c1c;padding:0 8px;">الموضوع:</strong> طلب الحصول على شهادة عمل.</p>
+                    <p>يشرفني أن أتقدم إلى سيادتكم المحترمة بهذا الطلب، راجياً منكم التفضل بتسليمي شهادة عمل تثبت ممارستي لمهامي على مستوى مؤسستكم، بصفتي <strong>${empJob}</strong>، وذلك منذ تاريخ: <strong>${empHire}</strong>.</p>
+                    <p>ويأتي هذا الطلب قصد استعمال الشهادة في: <strong>${purpose}</strong>.</p>
+                    <p>وفي انتظار تلبية طلبي، تقبلوا، سيدي المدير، فائق عبارات التقدير والاحترام.</p>`;
+                sigs = `<div class="doc-signatures" style="width:50%;"><div class="doc-sig-box">إمضاء المعني<div class="doc-sig-name">${empName}</div></div></div>`;
             }
         } else if (dt.includes('عطلة')) {
             const isSanad = dt.includes('سند عطلة');
