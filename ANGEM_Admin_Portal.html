@@ -951,7 +951,14 @@
         const todayStr = new Date().toLocaleDateString('ar-DZ');
         const refDisplay = r.refNumber ? escapeHtml(r.refNumber) : '........../أ.و.ت/2026';
         const dirTitle = escapeHtml(branding.directorTitle || 'مدير الوكالة الولائية تيسمسيلت');
-        const dirName = escapeHtml(branding.directorName || '........................');
+        // رد المدير (قبول/رفض) يظهر مكان اسم المدير في خانة الإمضاء
+        const _st = r.status || 'قيد المعالجة';
+        const _decision = _st === 'مرفوض' ? 'مرفوض' : (_st === 'قيد المعالجة' ? '' : 'مقبول');
+        const _color = _st === 'مرفوض' ? '#b91c1c' : '#15803d';
+        const _reply = r.adminReply ? `<div style="font-size:11pt;font-weight:600;color:#000;margin-top:4px;">${escapeHtml(r.adminReply)}</div>` : '';
+        const dirName = _decision
+            ? `<div style="font-size:18pt;font-weight:800;color:${_color};">${_decision}</div>${_reply}`
+            : '';
 
         const empName = escapeHtml(official ? official.fullName : r.fullName);
         const empJob = escapeHtml(official ? official.jobTitle : r.jobTitle);
