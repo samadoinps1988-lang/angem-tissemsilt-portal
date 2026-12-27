@@ -1002,20 +1002,21 @@
                 sigs = `<div class="doc-signatures"><div class="doc-sig-box">تأشيرة الإدارة<div class="doc-sig-name"></div></div><div class="doc-sig-box">إمضاء المعني(ة)<div class="doc-sig-name">${empName}</div></div></div>`;
             }
         } else if (dt.includes('عطلة')) {
-            title = dt.includes('سند عطلة') ? 'ســنــد عــطــلــة' : 'قــرار / ســنــد عــطــلــة';
-            body = `<p>بناءً على الطلب المقدم من طرف الموظف(ة)، يُمنح(تُمنح) المعني(ة) عطلة وفق البيانات الموضحة أدناه:</p>
-                <table class="doc-table">
-                    <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
-                    <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
-                    <tr><th>منصب العمل / الهيكل</th><td>${empJob} — ${empStruct}</td></tr>
+            const isSanad = dt.includes('سند عطلة');
+            title = isSanad ? 'ســنــد عــطــلــة خــاصــة' : 'طــلــب عــطــلــة';
+            body = `<table class="doc-table">
+                    <tr><th>الإسم واللقب</th><td><strong>${empName}</strong></td></tr>
+                    <tr><th>منصب العمل</th><td>${empJob}</td></tr>
+                    <tr><th>الهيكل الإداري</th><td>${empStruct}</td></tr>
                     <tr><th>نوع العطلة</th><td>${escapeHtml(r.leaveSubType || 'سنوية')}</td></tr>
                     <tr><th>المدة المطلوبة</th><td>${escapeHtml(r.leaveDuration || '...............')}</td></tr>
                     <tr><th>تاريخ الخروج</th><td>${escapeHtml(formatDateAr(r.dateFrom))}</td></tr>
-                    <tr><th>تاريخ الاستئناف</th><td>${escapeHtml(formatDateAr(r.dateTo))}</td></tr>
-                    <tr><th>ملاحظات</th><td>${escapeHtml(r.notes || '—')}</td></tr>
-                </table>
-                <p>يلتزم(تلتزم) المعني(ة) باستئناف مهامه(ها) في التاريخ المحدد أعلاه على الساعة الثامنة صباحاً (08:00).</p>`;
-            sigs = `<div class="doc-signatures"><div class="doc-sig-box">إمضاء المعني(ة)<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">${dirTitle}<div class="doc-sig-name">${dirName}</div></div></div>`;
+                    <tr><th>تاريخ الإستئناف</th><td>${escapeHtml(formatDateAr(r.dateTo))}</td></tr>
+                    <tr><th>ملاحظة</th><td>${escapeHtml(r.notes || '/')}</td></tr>
+                </table>`;
+            sigs = isSanad
+                ? `<div class="doc-signatures" style="justify-content:flex-start;"><div class="doc-sig-box">المدير الولائي للوكالة<div class="doc-sig-name">${dirName}</div></div></div>`
+                : `<div class="doc-signatures"><div class="doc-sig-box">المعني<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">مدير الوكالة الولائية<div class="doc-sig-name">${dirName}</div></div><div class="doc-sig-box">المدير الجهوي</div></div>`;
         } else if (dt.includes('رخصة غياب')) {
             const isHourly = String(r.absenceType || '').includes('أثناء أوقات العمل');
             const box = (on) => `<span style="display:inline-block;width:16px;height:16px;border:1.5px solid #000;vertical-align:middle;margin-left:8px;text-align:center;line-height:15px;font-weight:700;">${on ? '✔' : ''}</span>`;
