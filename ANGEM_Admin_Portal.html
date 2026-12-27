@@ -255,8 +255,8 @@
                         <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">لن يتمكن أي موظف من تفعيل حسابه أو إرسال الطلبات إلا إذا أُدرج رقمه الوظيفي وبريده الإلكتروني (Google) في هذه القائمة.</p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <label for="rosterImportInput" class="btn btn-outline btn-sm">📥 استيراد JSON / CSV</label>
-                        <input type="file" id="rosterImportInput" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="importRosterFile(this)">
+                        <label for="rosterImportInput" class="btn btn-outline btn-sm">📥 استيراد Excel / JSON / CSV</label>
+                        <input type="file" id="rosterImportInput" accept=".xlsx,.xls,.json,.csv,application/json,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden" onchange="importRosterFile(this)">
                     </div>
                 </div>
 
@@ -1077,7 +1077,7 @@
     function renderRoster() {
         const tbody = document.getElementById('rosterTbody');
         if (!allRoster.length) {
-            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">لا توجد بيانات في القائمة الرسمية بعد. أضف موظفاً مع بريده الإلكتروني أو استورد ملف JSON / CSV.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:16px;">لا توجد بيانات في القائمة الرسمية بعد. أضف موظفاً مع بريده الإلكتروني أو استورد ملف Excel / JSON / CSV.</td></tr>`;
             return;
         }
         tbody.innerHTML = allRoster.map(e => `
@@ -1186,9 +1186,47 @@
         const file = input.files && input.files[0];
         if (!file) return;
         try {
-            const text = await file.text();
+            const lowerName = file.name.toLowerCase();
+            const isExcel = lowerName.endsWith('.xlsx') || lowerName.endsWith('.xls');
+            const text = isExcel ? '' : await file.text();
             let items = [];
-            if (file.name.toLowerCase().endsWith('.json')) {
+            if (isExcel) {
+                showToast('جاري قراءة ملف Excel...', 'ok');
+                const XLSX = await import('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm');
+                const X = XLSX.default || XLSX;
+                const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+                const norm = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+                const lc = (v) => norm(v).toLowerCase();
+                for (const sn of wb.SheetNames) {
+                    const rows = X.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false });
+                    const hi = rows.findIndex(r => r.some(c => ['matricule', 'الرقم الوظيفي', 'رقم التسجيل الوظيفي'].includes(lc(c))));
+                    if (hi < 0) continue;
+                    const head = rows[hi].map(lc);
+                    const idx = (...names) => head.findIndex(h => names.includes(h));
+                    const iMat = idx('matricule', 'الرقم الوظيفي', 'رقم التسجيل الوظيفي');
+                    const iLast = idx('اللقب'), iFirst = idx('الإسم', 'الاسم');
+                    const iFullAr = idx('الاسم واللقب', 'الإسم واللقب');
+                    const iNomFr = idx('nom en francais', 'nom'), iPreFr = idx('prénom en francais', 'prénom', 'prenom');
+                    const iJob = idx('poste occupé', 'poste', 'منصب العمل', 'الوظيفة');
+                    const iAff = idx('affectation', 'الهيكل الإداري');
+                    const iEmail = idx('email', 'e-mail', 'البريد الإلكتروني', 'authorizedemail');
+                    const iHire = idx('تاريخ التوظيف', 'hiredate', 'date de recrutement');
+                    const get = (r, i) => i >= 0 ? norm(r[i]) : '';
+                    for (const r of rows.slice(hi + 1)) {
+                        const matricule = get(r, iMat);
+                        if (!matricule) continue;
+                        let fullName = get(r, iFullAr) || [get(r, iLast), get(r, iFirst)].filter(Boolean).join(' ')
+                            || [get(r, iNomFr), get(r, iPreFr)].filter(Boolean).join(' ');
+                        let aff = get(r, iAff);
+                        if (!aff || /^tissemsilt$/i.test(aff)) aff = 'الوكالة الولائية تيسمسيلت';
+                        let hire = get(r, iHire);
+                        const dm = hire.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+                        if (dm) hire = `${dm[3]}-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`;
+                        items.push({ matricule, fullName, jobTitle: get(r, iJob), adminStructure: aff, hireDate: hire, authorizedEmail: get(r, iEmail) });
+                    }
+                    if (items.length) break;
+                }
+            } else if (lowerName.endsWith('.json')) {
                 const parsed = JSON.parse(text);
                 if (Array.isArray(parsed)) items = parsed;
                 else if (parsed && typeof parsed === 'object') items = Object.entries(parsed).map(([k, v]) => Object.assign({ matricule: k }, v));
