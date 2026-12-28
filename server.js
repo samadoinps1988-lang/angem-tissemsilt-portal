@@ -13,7 +13,8 @@ const ROUTES = {
   '/admin/': { file: 'ANGEM_Admin_Portal.html', type: 'text/html; charset=utf-8' },
   '/ANGEM_Admin_Portal.html': { file: 'ANGEM_Admin_Portal.html', type: 'text/html; charset=utf-8' },
   '/firebase-applet-config.json': { file: 'firebase-applet-config.json', type: 'application/json; charset=utf-8' },
-  '/angem-logo.png': { file: 'angem-logo.png', type: 'image/png' }
+  '/angem-logo.png': { file: 'angem-logo.png', type: 'image/png' },
+  '/cnas-logo.png': { file: 'cnas-logo.png', type: 'image/png' }
 };
 
 const server = http.createServer((req, res) => {

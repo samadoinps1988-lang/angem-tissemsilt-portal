@@ -182,6 +182,63 @@
         .abs-sigs-top > div { min-width: 180px; min-height: 64px; }
         .abs-sig-director { text-align: center; margin-top: 10px; min-height: 92px; }
         .abs-sig-director-title { font-weight: 700; font-style: italic; text-decoration: underline; font-size: 15pt; }
+        .drt-form { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .drt-form.drt-fr { direction: ltr; text-align: left; font-family: Arial, Helvetica, 'Cairo', sans-serif; font-size: 10.5pt; line-height: 1.38; }
+        .drt-form.drt-ar { direction: rtl; text-align: right; font-family: 'Times New Roman', 'Cairo', Tahoma, serif; font-size: 11.8pt; line-height: 1.42; }
+        .drt-banner { background: #000 !important; color: #fff !important; direction: ltr; display: flex; align-items: center; gap: 14px; padding: 8px 16px; margin-bottom: 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .drt-banner img { width: 74px; height: 74px; object-fit: contain; display: block; flex-shrink: 0; border-radius: 50%; }
+        .drt-banner-text { flex: 1; text-align: center; line-height: 1.35; }
+        .drt-banner-min { font-size: 12.5pt; font-weight: 600; }
+        .drt-banner-cnas { font-size: 16.5pt; font-weight: 800; margin: 2px 0; }
+        .drt-banner-sub { font-size: 11.5pt; font-weight: 700; letter-spacing: 0.4px; }
+        .drt-hero { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 8px 0 12px; }
+        .drt-visa-box { width: 220px; height: 90px; border: 1.6px solid #000; border-radius: 11px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 6px 10px; flex-shrink: 0; font-size: 9.5pt; font-style: italic; background: #fff; }
+        .drt-form.drt-ar .drt-visa-box { font-style: normal; font-size: 11.5pt; font-weight: 700; }
+        .drt-title-wrap { flex: 1; text-align: center; }
+        .drt-title { font-size: 15.5pt; font-weight: 800; line-height: 1.3; color: #000; margin: 0; }
+        .drt-form.drt-ar .drt-title { font-size: 19.5pt; line-height: 1.35; }
+        .drt-title-rule { width: 180px; border-bottom: 1.6px solid #000; margin: 5px auto 0; }
+        .drt-box { border: 1.8px solid #000; padding: 10px 15px 12px; margin-bottom: 12px; position: relative; background: #fff; break-inside: avoid; page-break-inside: avoid; }
+        .drt-box-sub { border: 1.8px solid #000; padding: 9px 15px 12px; margin-bottom: 6px; position: relative; background: #fff; break-inside: avoid; page-break-inside: avoid; }
+        .drt-lead { font-style: italic; font-size: 10.5pt; margin: 0 0 8px; }
+        .drt-form.drt-ar .drt-lead { font-style: normal; font-weight: 700; font-size: 12.5pt; margin: 0 0 10px; }
+        .drt-id-grid { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 8px; }
+        .drt-names { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+        .drt-line-row { display: flex; align-items: baseline; gap: 6px; margin: 5px 0; }
+        .drt-line-row strong, .drt-line-row .drt-lbl { white-space: nowrap; }
+        .drt-dots { display: inline-block; flex: 1; min-width: 40px; border-bottom: 1.3px dotted #000; padding: 0 5px; min-height: 1.25em; line-height: 1.25; }
+        .drt-immat-wrap { flex-shrink: 0; padding-bottom: 8px; }
+        .drt-immat-box { position: relative; width: 220px; min-height: 46px; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; padding: 4px 8px 9px; font-weight: 700; font-size: 11.5pt; letter-spacing: 0.8px; direction: ltr; text-align: center; background: #fff; }
+        .drt-immat-label { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); background: #fff; padding: 0 8px; font-size: 8.8pt; font-weight: 700; white-space: nowrap; line-height: 1.2; }
+        .drt-form.drt-ar .drt-immat-label { font-size: 10.5pt; bottom: -9px; }
+        .drt-comb { direction: ltr; display: inline-flex; align-items: flex-end; height: 20px; border-bottom: 1.5px solid #000; vertical-align: bottom; flex-shrink: 0; }
+        .drt-comb::after { content: ''; display: inline-block; width: 0; height: 16px; border-right: 1.3px solid #000; }
+        .drt-c { width: 23px; height: 10px; border-left: 1.3px solid #000; display: inline-flex; align-items: flex-end; justify-content: center; font-weight: 700; font-size: 10.5pt; line-height: 1.1; box-sizing: border-box; padding-bottom: 1px; }
+        .drt-c.drt-c-tall { height: 16px; }
+        .drt-choices-wrap { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px 0 12px; }
+        .drt-choices-note { font-weight: 700; font-size: 9.8pt; }
+        .drt-choices-list { display: flex; flex-direction: column; gap: 8px; }
+        .drt-choice-row { display: flex; align-items: center; gap: 8px; }
+        .drt-chk { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1.5px solid #000; font-weight: 800; font-size: 11.5pt; line-height: 1; flex-shrink: 0; cursor: pointer; user-select: none; background: #fff; }
+        .drt-choice-lbl { min-width: 196px; white-space: nowrap; }
+        .drt-form.drt-ar .drt-choice-lbl { min-width: 158px; }
+        .drt-fait-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 6px; margin: 14px 0 8px; }
+        .drt-form.drt-ar .drt-fait-row { justify-content: flex-start; padding-right: 26%; }
+        .drt-emp-sigs { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; margin-top: 8px; min-height: 82px; }
+        .drt-emp-sig-left { width: 40%; text-align: center; font-style: italic; font-size: 10pt; padding-top: 12px; }
+        .drt-form.drt-ar .drt-emp-sig-left { width: 42%; font-style: normal; font-size: 11.5pt; font-weight: 700; padding-top: 2px; text-align: right; }
+        .drt-emp-sig-right { width: 54%; text-align: center; font-size: 10pt; }
+        .drt-form.drt-ar .drt-emp-sig-right { width: 54%; font-size: 11.5pt; }
+        .drt-sig-dots { border-bottom: 1.3px dotted #000; min-height: 22px; margin: 12px 14px 6px; padding: 0 4px; font-weight: 700; }
+        .drt-hon-title { text-align: center; font-size: 14.5pt; font-weight: 800; margin: 2px 0 0; line-height: 1.25; }
+        .drt-form.drt-ar .drt-hon-title { font-size: 17pt; }
+        .drt-hon-sub { text-align: center; font-size: 9.5pt; font-style: italic; margin: 0 0 8px; }
+        .drt-form.drt-ar .drt-hon-sub { font-style: normal; font-weight: 700; font-size: 10.5pt; }
+        .drt-hon-sig { text-align: right; font-style: italic; margin: 8px 18% 12px 0; min-height: 36px; }
+        .drt-form.drt-ar .drt-hon-sig { text-align: center; font-style: normal; font-weight: 700; margin: 8px 0 12px; }
+        .drt-footnote { font-size: 8.8pt; margin-top: 4px; }
+        .drt-side-code { position: absolute; right: -13px; bottom: 8px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: 7.5pt; font-weight: 700; letter-spacing: 0.4px; color: #000; line-height: 1; }
+        .drt-law { text-align: center; font-size: 9pt; font-weight: 700; margin-top: 6px; padding-top: 4px; }
         .doc-edit-hint { text-align: center; font-size: 12px; color: #475569; margin-bottom: 10px; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
 
         .load-more-wrap { text-align: center; margin-top: 14px; }
@@ -193,12 +250,13 @@
 
         @media print {
             @page { size: A4; margin: 10mm; }
-            body { background: #fff !important; }
+            body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .topbar, .page, .toast, .modal-toolbar, .doc-edit-hint { display: none !important; }
             .modal-backdrop { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
             .modal-panel { box-shadow: none !important; max-width: none !important; border-radius: 0 !important; }
             .print-sheet-wrap { background: #fff !important; padding: 0 !important; }
             .a4-sheet { width: 100% !important; min-height: auto !important; box-shadow: none !important; padding: 6mm 8mm !important; }
+            .a4-sheet:has(.drt-form) { padding: 4mm 7mm !important; }
         }
     </style>
 </head>
@@ -637,6 +695,7 @@
     let pendingLogoDataUrl = '';
     let activePrintReq = null;
     let workCertPrintMode = 'official';
+    let drtPrintLang = 'fr';
 
     function logoHtml() {
         if (branding.logoDataUrl && isSafeImageUrl(branding.logoDataUrl)) {
@@ -953,10 +1012,15 @@
         }
 
         workCertPrintMode = 'official';
+        drtPrintLang = 'fr';
         const toggleBtn = document.getElementById('workCertModeBtn');
-        if (String(req.docType || '').includes('شهادة عمل')) {
+        const reqDocType = String(req.docType || '');
+        if (reqDocType.includes('شهادة عمل')) {
             toggleBtn.classList.remove('hidden');
             toggleBtn.innerText = 'التبديل إلى طلب خطي';
+        } else if (reqDocType.includes('DRT')) {
+            toggleBtn.classList.remove('hidden');
+            toggleBtn.innerText = 'التبديل إلى النسخة العربية (AS.9)';
         } else {
             toggleBtn.classList.add('hidden');
         }
@@ -966,17 +1030,46 @@
     }
 
     function toggleWorkCertMode() {
+        const reqDocType = activePrintReq ? String(activePrintReq.docType || '') : '';
+        if (reqDocType.includes('DRT')) {
+            drtPrintLang = drtPrintLang === 'fr' ? 'ar' : 'fr';
+            document.getElementById('workCertModeBtn').innerText =
+                drtPrintLang === 'fr' ? 'التبديل إلى النسخة العربية (AS.9)' : 'التبديل إلى النسخة الفرنسية (AS.9)';
+            buildPrintDocument();
+            return;
+        }
         workCertPrintMode = workCertPrintMode === 'official' ? 'handwritten' : 'official';
         document.getElementById('workCertModeBtn').innerText =
             workCertPrintMode === 'official' ? 'التبديل إلى طلب خطي' : 'التبديل إلى شهادة عمل رسمية';
         buildPrintDocument();
     }
 
+    document.getElementById('a4Sheet').addEventListener('click', (e) => {
+        const chk = e.target.closest('.drt-chk');
+        if (!chk) return;
+        chk.textContent = chk.textContent.trim() === 'X' ? '' : 'X';
+    });
+
     function closePrintModal() { document.getElementById('printModal').classList.add('hidden'); }
 
     function buildPrintDocument() {
         const r = activePrintReq;
         if (!r) return;
+        const splitFullNameForPermit = (rawFullName) => {
+            const clean = String(rawFullName || '').replace(/\s+/g, ' ').trim();
+            if (!clean) return { firstName: '', lastName: '' };
+            const parts = clean.split(' ');
+            if (parts.length <= 1) return { firstName: clean, lastName: '' };
+            const compoundPrefixes = ['بن', 'ابو', 'أبو', 'آيت', 'ايت', 'أولاد', 'اولاد', 'سيدي', 'الحاج', 'حاج'];
+            const isTwoWordSurname = parts.length >= 3 && (
+                compoundPrefixes.includes(parts[0]) ||
+                (['الله', 'الدين'].includes(parts[1]) && parts[0] !== 'عبد')
+            );
+            if (isTwoWordSurname) {
+                return { lastName: parts.slice(0, 2).join(' '), firstName: parts.slice(2).join(' ') };
+            }
+            return { lastName: parts[0], firstName: parts.slice(1).join(' ') };
+        };
         const official = rosterByMatricule[r.matricule] || null;
         const todayStr = new Date().toLocaleDateString('ar-DZ');
         const refDisplay = r.refNumber ? escapeHtml(r.refNumber) : '........../أ.و.ت/2026';
@@ -1058,21 +1151,6 @@
                 ? `<div class="doc-signatures" style="justify-content:flex-start;"><div class="doc-sig-box">المدير الولائي للوكالة<div class="doc-sig-name">${dirName}</div></div></div>`
                 : `<div class="doc-signatures"><div class="doc-sig-box">المعني<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">مدير الوكالة الولائية<div class="doc-sig-name">${dirName}</div></div><div class="doc-sig-box">المدير الجهوي<div class="doc-sig-name"></div></div></div>`;
         } else if (dt.includes('رخصة غياب')) {
-            const splitFullNameForPermit = (rawFullName) => {
-                const clean = String(rawFullName || '').replace(/\s+/g, ' ').trim();
-                if (!clean) return { firstName: '', lastName: '' };
-                const parts = clean.split(' ');
-                if (parts.length <= 1) return { firstName: clean, lastName: '' };
-                const compoundPrefixes = ['بن', 'ابو', 'أبو', 'آيت', 'ايت', 'أولاد', 'اولاد', 'سيدي', 'الحاج', 'حاج'];
-                const isTwoWordSurname = parts.length >= 3 && (
-                    compoundPrefixes.includes(parts[0]) ||
-                    (['الله', 'الدين'].includes(parts[1]) && parts[0] !== 'عبد')
-                );
-                if (isTwoWordSurname) {
-                    return { lastName: parts.slice(0, 2).join(' '), firstName: parts.slice(2).join(' ') };
-                }
-                return { lastName: parts[0], firstName: parts.slice(1).join(' ') };
-            };
             const splitReasonLines = (rawNotes) => {
                 const limits = [76, 90, 90];
                 const lines = ['', '', ''];
@@ -1163,16 +1241,224 @@
                 </div>`;
             return;
         } else if (dt.includes('DRT')) {
-            title = 'شــهــادة اســتــئــنــاف الــعــمــل (DRT)';
-            body = `<p>يشهد الموقع أسفله، <strong>${dirTitle}</strong>، بأن الموظف(ة):</p>
-                <table class="doc-table">
-                    <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
-                    <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
-                    <tr><th>منصب العمل / الهيكل</th><td>${empJob} — ${empStruct}</td></tr>
-                    <tr><th>تاريخ استئناف العمل</th><td><strong>${escapeHtml(formatDateAr(r.dateFrom))} على الساعة 08:00 صباحاً</strong></td></tr>
-                    <tr><th>ملاحظات</th><td>${escapeHtml(r.notes || 'استئناف عادي للمهام')}</td></tr>
-                </table>
-                <p>حُرّرت هذه الشهادة للإدلاء بها إدارياً وتفعيل وضعية المعني(ة).</p>`;
+            const renderDrtComb = (isoDate) => {
+                const s = String(isoDate || '').trim();
+                let cells = ['', '', '', '', '', ''];
+                if (DATE_RE.test(s)) {
+                    const [y, m, d] = s.split('-');
+                    cells = [d[0], d[1], m[0], m[1], y.slice(0, 2), y.slice(2, 4)];
+                }
+                return `<span class="drt-comb">${cells.map((v, i) => `<span class="drt-c${i % 2 === 0 ? ' drt-c-tall' : ''}">${v ? escapeHtml(v) : '&nbsp;'}</span>`).join('')}</span>`;
+            };
+
+            const rawFullName = official ? official.fullName : r.fullName;
+            const { firstName, lastName } = splitFullNameForPermit(rawFullName);
+            const empProfile = allEmployees.find(e => (r.ownerId && e.id === r.ownerId) || e.matricule === r.matricule) || null;
+            const empSsn = String((empProfile && empProfile.socialSecurityNo) || r.socialSecurityNo || '').trim();
+            const empSsnHtml = empSsn ? escapeHtml(empSsn) : '&nbsp;';
+            const drtDocDate = r.createdAt ? formatDateAr(r.createdAt) : todayStr;
+            const frSignatory = branding.directorName
+                ? `Directeur de l'Agence Wilaya de Tissemsilt — ${branding.directorName}`
+                : "Directeur de l'Agence Wilaya de Tissemsilt";
+            const arSignatoryBase = branding.directorTitle || 'مدير الوكالة الولائية تيسمسيلت';
+            const arSignatory = branding.directorName
+                ? `${arSignatoryBase} — ${branding.directorName}`
+                : arSignatoryBase;
+            const bannerSub = drtPrintLang === 'ar' ? '– التأمينات الإجتماعية –' : '– Assurances Sociales –';
+            const bannerHtml = `
+                <div class="drt-banner">
+                    <img src="/cnas-logo.png" alt="CNAS">
+                    <div class="drt-banner-text">
+                        <div class="drt-banner-min">وزارة العمل و التشغيل و الضمان الإجتماعي</div>
+                        <div class="drt-banner-cnas">الصندوق الوطني للتأمينات الإجتماعية للعمال الأجراء</div>
+                        <div class="drt-banner-sub">${bannerSub}</div>
+                    </div>
+                </div>`;
+
+            if (drtPrintLang === 'ar') {
+                document.getElementById('a4Sheet').innerHTML = `
+                    <div class="drt-form drt-ar">
+                        ${bannerHtml}
+                        <div class="drt-hero">
+                            <div class="drt-title-wrap">
+                                <div class="drt-title">تصريح بإستئناف<br>أو عدم إستئناف العمل</div>
+                                <div class="drt-title-rule"></div>
+                            </div>
+                            <div class="drt-visa-box">تأشيرة الهيئة</div>
+                        </div>
+                        <div class="drt-box">
+                            <p class="drt-lead">أنا المستخدم الممضي أسفله، أشهد أن المؤمن لـه :</p>
+                            <div class="drt-id-grid">
+                                <div class="drt-names">
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>الإسم :</strong></span><span class="drt-dots">${firstName ? escapeHtml(firstName) : '&nbsp;'}</span></div>
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>اللقب :</strong></span><span class="drt-dots">${lastName ? escapeHtml(lastName) : '&nbsp;'}</span></div>
+                                </div>
+                                <div class="drt-immat-wrap">
+                                    <div class="drt-immat-box">${empSsnHtml}<span class="drt-immat-label">رقم التسجيل</span></div>
+                                </div>
+                            </div>
+                            <div class="drt-line-row">
+                                <span class="drt-lbl"><strong>تاريخ الإزدياد :</strong></span>
+                                ${renderDrtComb('')}
+                                <span class="drt-lbl">&nbsp;<strong>بـ :</strong></span>
+                                <span class="drt-dots">&nbsp;</span>
+                            </div>
+                            <div class="drt-line-row" style="margin-top:8px;">
+                                <span class="drt-lbl"><strong>المتوقف عن العمل في :</strong></span>
+                                ${renderDrtComb('')}
+                            </div>
+                            <div class="drt-choices-wrap">
+                                <span class="drt-choices-note">(1)</span>
+                                <div class="drt-choices-list">
+                                    <div class="drt-choice-row">
+                                        <span class="drt-chk" title="اضغط للتبديل بين X وفارغ">X</span>
+                                        <span class="drt-choice-lbl"><strong>قد استأنف عمله في :</strong></span>
+                                        ${renderDrtComb(r.dateFrom)}
+                                    </div>
+                                    <div class="drt-choice-row">
+                                        <span class="drt-chk" title="اضغط للتبديل بين X وفارغ"></span>
+                                        <span class="drt-choice-lbl"><strong>لم يستأنف عمله إلى يومنا هذا :</strong></span>
+                                        ${renderDrtComb('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="drt-fait-row">
+                                <strong>حرر بـ</strong>
+                                <span class="drt-dots" style="flex:0 0 180px;">تيسمسيلت</span>
+                                <strong>في،</strong>
+                                <span class="drt-dots" style="flex:0 0 120px;">${escapeHtml(drtDocDate)}</span>
+                            </div>
+                            <div class="drt-emp-sigs">
+                                <div class="drt-emp-sig-left">الطبيعة الإجتماعية وختم المستخدم:</div>
+                                <div class="drt-emp-sig-right">
+                                    <div><strong>إسم وصفة الموقع :</strong></div>
+                                    <div class="drt-sig-dots">${escapeHtml(arSignatory)}</div>
+                                    <div><strong>الإمضاء،</strong></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="drt-box-sub">
+                            <div class="drt-hon-title">تصريح شرفي</div>
+                            <div class="drt-hon-sub">(يملأ من طرف المؤمن لـه في حالة عدم إستئناف العمل)</div>
+                            <div class="drt-id-grid">
+                                <div class="drt-names">
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>الإسم :</strong></span><span class="drt-dots">&nbsp;</span></div>
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>اللقب :</strong></span><span class="drt-dots">&nbsp;</span></div>
+                                </div>
+                                <div class="drt-immat-wrap">
+                                    <div class="drt-immat-box">&nbsp;<span class="drt-immat-label">رقم التسجيل</span></div>
+                                </div>
+                            </div>
+                            <div class="drt-line-row" style="margin-top:8px;">
+                                <span class="drt-lbl"><strong>أصرح بشرفي،</strong> أنني في حالة توقف عن العمل منذ تاريخ :</span>
+                                ${renderDrtComb('')}
+                            </div>
+                            <div style="margin:4px 0 8px;">وأنني لا أمارس أي نشاط مهني.</div>
+                            <div class="drt-fait-row">
+                                <strong>حرر بـ</strong>
+                                <span class="drt-dots" style="flex:0 0 180px;">&nbsp;</span>
+                                <strong>في،</strong>
+                                <span class="drt-dots" style="flex:0 0 120px;">&nbsp;</span>
+                            </div>
+                            <div class="drt-hon-sig">الإمضاء،</div>
+                            <div class="drt-footnote"><strong>(1)</strong> ضع علامة (X) في الخانة المناسبة.</div>
+                        </div>
+                        <div class="drt-law">* القانون يعاقب كل من يقوم بتزوير أو يدلي بتصريحات غير صحيحة.</div>
+                    </div>`;
+            } else {
+                document.getElementById('a4Sheet').innerHTML = `
+                    <div class="drt-form drt-fr">
+                        ${bannerHtml}
+                        <div class="drt-hero">
+                            <div class="drt-visa-box">Visa de la Structure</div>
+                            <div class="drt-title-wrap">
+                                <div class="drt-title">DECLARATION DE REPRISE<br>OU DE NON REPRISE DE TRAVAIL</div>
+                                <div class="drt-title-rule"></div>
+                            </div>
+                        </div>
+                        <div class="drt-box">
+                            <p class="drt-lead">L’employeur soussigné, déclare que l’assuré(e) social(e) :</p>
+                            <div class="drt-id-grid">
+                                <div class="drt-names">
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>Nom :</strong></span><span class="drt-dots">${lastName ? escapeHtml(lastName) : '&nbsp;'}</span></div>
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>Prénom(s) :</strong></span><span class="drt-dots">${firstName ? escapeHtml(firstName) : '&nbsp;'}</span></div>
+                                </div>
+                                <div class="drt-immat-wrap">
+                                    <div class="drt-immat-box">${empSsnHtml}<span class="drt-immat-label">N° Immatriculation</span></div>
+                                </div>
+                            </div>
+                            <div class="drt-line-row">
+                                <span class="drt-lbl"><strong>Né(e) le :</strong></span>
+                                ${renderDrtComb('')}
+                                <span class="drt-lbl">&nbsp;<strong>à :</strong></span>
+                                <span class="drt-dots">&nbsp;</span>
+                            </div>
+                            <div class="drt-line-row" style="margin-top:8px;">
+                                <span class="drt-lbl"><strong>Ayant cessé le travail le :</strong></span>
+                                ${renderDrtComb('')}
+                            </div>
+                            <div class="drt-choices-wrap">
+                                <span class="drt-choices-note">(1)</span>
+                                <div class="drt-choices-list">
+                                    <div class="drt-choice-row">
+                                        <span class="drt-chk" title="اضغط للتبديل بين X وفارغ">X</span>
+                                        <span class="drt-choice-lbl"><strong>A repris</strong> le travail le :</span>
+                                        ${renderDrtComb(r.dateFrom)}
+                                    </div>
+                                    <div class="drt-choice-row">
+                                        <span class="drt-chk" title="اضغط للتبديل بين X وفارغ"></span>
+                                        <span class="drt-choice-lbl"><strong>N’a pas repris</strong> le travail à ce jour :</span>
+                                        ${renderDrtComb('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="drt-fait-row">
+                                <strong>Fait à</strong>
+                                <span class="drt-dots" style="flex:0 0 180px;">Tissemsilt</span>
+                                <strong>, le</strong>
+                                <span class="drt-dots" style="flex:0 0 120px;">${escapeHtml(drtDocDate)}</span>
+                            </div>
+                            <div class="drt-emp-sigs">
+                                <div class="drt-emp-sig-left">Raison Sociale<br>et Cachet de l’Employeur</div>
+                                <div class="drt-emp-sig-right">
+                                    <div><strong>Nom et Qualité du Signataire</strong></div>
+                                    <div class="drt-sig-dots">${escapeHtml(frSignatory)}</div>
+                                    <div><em>Signature,</em></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="drt-box-sub">
+                            <div class="drt-hon-title">Déclaration sur l’Honneur</div>
+                            <div class="drt-hon-sub">(A remplir par l’assuré en cas de non reprise de travail)</div>
+                            <p class="drt-lead" style="margin-bottom:6px;">Je soussigné,</p>
+                            <div class="drt-id-grid">
+                                <div class="drt-names">
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>Nom :</strong></span><span class="drt-dots">&nbsp;</span></div>
+                                    <div class="drt-line-row"><span class="drt-lbl"><strong>Prénom(s) :</strong></span><span class="drt-dots">&nbsp;</span></div>
+                                </div>
+                                <div class="drt-immat-wrap">
+                                    <div class="drt-immat-box">&nbsp;<span class="drt-immat-label">N° Immatriculation</span></div>
+                                </div>
+                            </div>
+                            <div class="drt-line-row" style="margin-top:8px;">
+                                <span class="drt-lbl"><strong>Déclare sur l’honneur</strong> que je n’ai pas repris mon travail depuis le :</span>
+                                ${renderDrtComb('')}
+                            </div>
+                            <div style="margin:4px 0 8px;">et que je n’exerce aucune activité professionnelle.</div>
+                            <div class="drt-fait-row">
+                                <strong>Fait à</strong>
+                                <span class="drt-dots" style="flex:0 0 180px;">&nbsp;</span>
+                                <strong>, le</strong>
+                                <span class="drt-dots" style="flex:0 0 120px;">&nbsp;</span>
+                            </div>
+                            <div class="drt-hon-sig">Signature,</div>
+                            <div class="drt-footnote"><strong>(1)</strong> Mettre une croix dans la case correspondante.</div>
+                            <div class="drt-side-code">IMP.CNAS 02-2021 - AS.9</div>
+                        </div>
+                        <div class="drt-law">* La loi punit quiconque se rend coupable de fraude ou de fausse déclaration.</div>
+                    </div>`;
+            }
+            return;
         } else {
             title = 'مـذكـرة تـسـلـيـم / رد إداري';
             body = `<p>تبعاً لطلب الموظف(ة) الوارد عبر بوابة الخدمات الإلكترونية:</p>
