@@ -152,6 +152,36 @@
         .doc-sig-box { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 8px; }
         .doc-sig-box + .doc-sig-box { border-right: 2px solid #0D478A; }
         .doc-sig-name { flex: 1; min-height: 170px; margin-top: 8px; padding-top: 8px; border-top: 2px solid #0D478A; font-weight: bold; }
+        .abs-permit { font-family: 'Times New Roman', 'Arabic Typesetting', 'Segoe UI', Tahoma, serif; color: #000; direction: rtl; font-size: 15pt; line-height: 1.55; }
+        .abs-header { position: relative; min-height: 82px; margin-bottom: 10px; }
+        .abs-header-logo { position: absolute; top: 0; right: 0; width: 108px; text-align: right; }
+        .abs-header-logo img { max-height: 68px; max-width: 106px; object-fit: contain; display: block; margin-right: 0; margin-left: auto; }
+        .abs-header-center { text-align: center; font-weight: bold; font-size: 14pt; line-height: 1.5; padding: 0 116px; }
+        .abs-header-right { text-align: right; font-size: 13.5pt; line-height: 1.55; margin-top: 6px; }
+        .abs-header-right .abs-wilaya { font-weight: bold; }
+        .abs-date-row { text-align: right; font-size: 14.5pt; margin: 10px 0 8px; }
+        .abs-title { text-align: center; font-size: 23pt; font-weight: bold; color: #365F91; margin: 6px 0 18px; letter-spacing: 0; }
+        .abs-options { display: flex; flex-direction: column; gap: 10px; margin: 0 0 22px; }
+        .abs-opt-row { display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 15pt; }
+        .abs-rbox { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 25px; border: 1.8px solid #000; border-radius: 5px; font-size: 14pt; font-weight: bold; line-height: 1; flex-shrink: 0; background: #fff; }
+        .abs-pair-row { display: flex; gap: 20px; align-items: baseline; margin: 14px 0; font-size: 14.5pt; }
+        .abs-field { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; }
+        .abs-field strong { white-space: nowrap; }
+        .abs-dots { display: inline-block; flex: 1; min-width: 60px; border-bottom: 1.6px dotted #000; padding: 0 6px; min-height: 1.35em; line-height: 1.35; }
+        .abs-table { width: 100%; border-collapse: collapse; margin: 22px 0 18px; font-size: 14.5pt; background: #fff; direction: rtl; }
+        .abs-table th, .abs-table td { border: 1.5px solid #000; background: #fff; padding: 8px 12px; text-align: right; vertical-align: middle; color: #000; }
+        .abs-table th { width: 31.4%; font-weight: bold; }
+        .abs-table td { width: 68.6%; }
+        .abs-table tr.abs-row-out th, .abs-table tr.abs-row-out td { height: 44px; }
+        .abs-table tr.abs-row-in th, .abs-table tr.abs-row-in td { height: 58px; }
+        .abs-table tr.abs-row-sup th, .abs-table tr.abs-row-sup td { height: 76px; }
+        .abs-reason-block { margin: 14px 0 28px; font-size: 14.5pt; }
+        .abs-reason-line { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
+        .abs-reason-line strong { white-space: nowrap; }
+        .abs-sigs-top { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 28px; font-size: 14.5pt; font-weight: bold; text-align: center; padding: 0 28px; }
+        .abs-sigs-top > div { min-width: 180px; min-height: 64px; }
+        .abs-sig-director { text-align: center; margin-top: 10px; min-height: 92px; }
+        .abs-sig-director-title { font-weight: 700; font-style: italic; text-decoration: underline; font-size: 15pt; }
         .doc-edit-hint { text-align: center; font-size: 12px; color: #475569; margin-bottom: 10px; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
 
         .load-more-wrap { text-align: center; margin-top: 14px; }
@@ -1028,28 +1058,109 @@
                 ? `<div class="doc-signatures" style="justify-content:flex-start;"><div class="doc-sig-box">المدير الولائي للوكالة<div class="doc-sig-name">${dirName}</div></div></div>`
                 : `<div class="doc-signatures"><div class="doc-sig-box">المعني<div class="doc-sig-name">${empName}</div></div><div class="doc-sig-box">مدير الوكالة الولائية<div class="doc-sig-name">${dirName}</div></div><div class="doc-sig-box">المدير الجهوي<div class="doc-sig-name"></div></div></div>`;
         } else if (dt.includes('رخصة غياب')) {
-            const isHourly = String(r.absenceType || '').includes('أثناء أوقات العمل');
-            const box = (on) => `<span style="display:inline-block;width:16px;height:16px;border:1.5px solid #000;vertical-align:middle;margin-left:8px;text-align:center;line-height:15px;font-weight:700;">${on ? '✔' : ''}</span>`;
-            const dots = (v, w) => `<span style="display:inline-block;min-width:${w}px;border-bottom:1px dotted #000;padding:0 6px;">${v || '&nbsp;'}</span>`;
-            const tOut = escapeHtml(formatDateAr(r.absDateOut)) + (isHourly && r.absTimeOut ? ' — ' + escapeHtml(r.absTimeOut) : '');
-            const tIn = escapeHtml(formatDateAr(r.absDateIn)) + (isHourly && r.absTimeIn ? ' — ' + escapeHtml(r.absTimeIn) : '');
-            const line = 'line-height:2.3;font-size:15px;';
+            const splitFullNameForPermit = (rawFullName) => {
+                const clean = String(rawFullName || '').replace(/\s+/g, ' ').trim();
+                if (!clean) return { firstName: '', lastName: '' };
+                const parts = clean.split(' ');
+                if (parts.length <= 1) return { firstName: clean, lastName: '' };
+                const compoundPrefixes = ['بن', 'ابو', 'أبو', 'آيت', 'ايت', 'أولاد', 'اولاد', 'سيدي', 'الحاج', 'حاج'];
+                const isTwoWordSurname = parts.length >= 3 && (
+                    compoundPrefixes.includes(parts[0]) ||
+                    (['الله', 'الدين'].includes(parts[1]) && parts[0] !== 'عبد')
+                );
+                if (isTwoWordSurname) {
+                    return { lastName: parts.slice(0, 2).join(' '), firstName: parts.slice(2).join(' ') };
+                }
+                return { lastName: parts[0], firstName: parts.slice(1).join(' ') };
+            };
+            const splitReasonLines = (rawNotes) => {
+                const limits = [76, 90, 90];
+                const lines = ['', '', ''];
+                const paragraphs = String(rawNotes || '').split(/\r?\n/).map(p => p.trim()).filter(Boolean);
+                let li = 0;
+                for (let pi = 0; pi < paragraphs.length; pi++) {
+                    const words = paragraphs[pi].split(/\s+/).filter(Boolean);
+                    for (const word of words) {
+                        if (li < 2) {
+                            const cand = lines[li] ? `${lines[li]} ${word}` : word;
+                            if (cand.length <= limits[li]) {
+                                lines[li] = cand;
+                            } else {
+                                li++;
+                                lines[li] = word;
+                            }
+                        } else {
+                            lines[2] = lines[2] ? `${lines[2]} ${word}` : word;
+                        }
+                    }
+                    if (pi < paragraphs.length - 1 && li < 2 && lines[li]) li++;
+                }
+                return lines;
+            };
+
+            const absTypeStr = String(r.absenceType || '');
+            const isHourly = /أثناء|اثناء/.test(absTypeStr);
+            const isFullDay = absTypeStr.includes('يوم كامل') || (Boolean(absTypeStr) && !isHourly);
+            const absDocDate = r.createdAt ? formatDateAr(r.createdAt) : todayStr;
+            const rawFullName = official ? official.fullName : r.fullName;
+            const { firstName, lastName } = splitFullNameForPermit(rawFullName);
+            const outDateStr = r.absDateOut ? formatDateAr(r.absDateOut) : '';
+            const inDateStr = r.absDateIn ? formatDateAr(r.absDateIn) : '';
+            const tOutRaw = outDateStr
+                ? (r.absTimeOut ? `${outDateStr} على الساعة ${r.absTimeOut}` : outDateStr)
+                : (r.absTimeOut ? `على الساعة ${r.absTimeOut}` : '');
+            const tInRaw = inDateStr
+                ? (r.absTimeIn ? `${inDateStr} على الساعة ${r.absTimeIn}` : inDateStr)
+                : (r.absTimeIn ? `على الساعة ${r.absTimeIn}` : '');
+            const reasonLines = splitReasonLines(r.notes);
+
             document.getElementById('a4Sheet').innerHTML = `
-                <div class="doc-top"><div class="doc-logo">${logoHtml()}</div><div class="doc-republic" style="text-align:center;font-weight:700;">الجمهورية الجزائرية الديمقراطية الشعبية<br>وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة</div></div><div class="doc-header-flex"><div class="doc-agency">الوكالة الوطنية لتسيير القرض المصغر<br>الفرع الجهوي تيارت<br>الوكالة الولائية تيسمسيلت</div></div>
-                <div style="${line}margin-top:10px;">التاريخ: ${dots(escapeHtml(todayStr), 160)}</div>
-                <div class="doc-title" style="margin:14px 0;">رخـصـة غـيـاب</div>
-                <div style="${line}">
-                    <div style="display:flex;gap:40px;justify-content:center;"><div>${box(isHourly)}غياب أثناء أوقات العمل</div><div>${box(!isHourly)}غياب يوم كامل</div></div>
-                    <div style="margin-top:10px;">الاسم واللقب: ${dots('<strong>' + empName + '</strong>', 380)}</div>
-                    <div>منصب العمل: ${dots(empJob, 190)} &nbsp; الهيكل الإداري: ${dots(empStruct, 190)}</div>
-                    <div>تاريخ وتوقيت الخروج: ${dots(tOut, 300)}</div>
-                    <div>تاريخ وتوقيت الدخول: ${dots(tIn, 300)}</div>
-                    <div>تأكيد المسؤول السلمي: ${dots('', 300)}</div>
-                    <div>السبب: ${dots(escapeHtml(r.notes || ''), 420)}</div>
-                    <div>${dots('', 520)}</div><div>${dots('', 520)}</div>
-                </div>
-                <div class="doc-signatures" style="margin-top:30px;"><div class="doc-sig-box">المعني بالأمر<div class="doc-sig-name"></div></div><div class="doc-sig-box">مكلف بالإدارة والوسائل<div class="doc-sig-name"></div></div></div>
-                <div style="text-align:center;margin-top:40px;font-weight:700;">مدير الوكالة الولائية</div>`;
+                <div class="abs-permit">
+                    <div class="abs-header">
+                        <div class="abs-header-logo">${logoHtml()}</div>
+                        <div class="abs-header-center">
+                            <div>الجمهورية الجزائرية الديمقراطية الشعبية</div>
+                            <div>وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة</div>
+                            <div>الوكالة الوطنية لتسيير القرض المصغر</div>
+                        </div>
+                        <div class="abs-header-right">
+                            <div>الفرع الجهوي تيارت</div>
+                            <div class="abs-wilaya">الوكالة الولائية تيسمسيلت</div>
+                        </div>
+                    </div>
+                    <div class="abs-date-row"><strong>التاريخ:</strong> <span class="abs-dots" style="min-width:170px;flex:0 0 auto;">${escapeHtml(absDocDate)}</span></div>
+                    <div class="abs-title">رخصة غياب</div>
+                    <div class="abs-options">
+                        <div class="abs-opt-row"><span class="abs-rbox">${isHourly ? '✔' : ''}</span><span>غياب أثناء أوقات العمل</span></div>
+                        <div class="abs-opt-row"><span class="abs-rbox">${isFullDay ? '✔' : ''}</span><span>غياب يوم كامل</span></div>
+                    </div>
+                    <div class="abs-pair-row">
+                        <div class="abs-field"><strong>الاسم:</strong><span class="abs-dots">${firstName ? escapeHtml(firstName) : '&nbsp;'}</span></div>
+                        <div class="abs-field"><strong>اللقب:</strong><span class="abs-dots">${lastName ? escapeHtml(lastName) : '&nbsp;'}</span></div>
+                    </div>
+                    <div class="abs-pair-row">
+                        <div class="abs-field"><strong>منصب العمل:</strong><span class="abs-dots">${empJob || '&nbsp;'}</span></div>
+                        <div class="abs-field"><strong>الهيكل الإداري:</strong><span class="abs-dots">${empStruct || '&nbsp;'}</span></div>
+                    </div>
+                    <table class="abs-table">
+                        <tr class="abs-row-out"><th>تاريخ وتوقيت الخروج</th><td>${escapeHtml(tOutRaw)}</td></tr>
+                        <tr class="abs-row-in"><th>تاريخ وتوقيت الدخول</th><td>${escapeHtml(tInRaw)}</td></tr>
+                        <tr class="abs-row-sup"><th>تأكيد المسؤول السلمي</th><td></td></tr>
+                    </table>
+                    <div class="abs-reason-block">
+                        <div class="abs-reason-line"><strong>السبب:</strong><span class="abs-dots">${reasonLines[0] ? escapeHtml(reasonLines[0]) : '&nbsp;'}</span></div>
+                        <div class="abs-reason-line"><span class="abs-dots">${reasonLines[1] ? escapeHtml(reasonLines[1]) : '&nbsp;'}</span></div>
+                        <div class="abs-reason-line"><span class="abs-dots">${reasonLines[2] ? escapeHtml(reasonLines[2]) : '&nbsp;'}</span></div>
+                    </div>
+                    <div class="abs-sigs-top">
+                        <div>المعني بالأمر</div>
+                        <div>مكلف بالإدارة والوسائل</div>
+                    </div>
+                    <div class="abs-sig-director">
+                        <div class="abs-sig-director-title">المدير الولائي للوكالة</div>
+                        ${dirName ? `<div style="margin-top:6px;">${dirName}</div>` : ''}
+                    </div>
+                </div>`;
             return;
         } else if (dt.includes('DRT')) {
             title = 'شــهــادة اســتــئــنــاف الــعــمــل (DRT)';
