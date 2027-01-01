@@ -182,6 +182,26 @@
         .abs-sigs-top > div { min-width: 180px; min-height: 64px; }
         .abs-sig-director { text-align: center; margin-top: 10px; min-height: 92px; }
         .abs-sig-director-title { font-weight: 700; font-style: italic; text-decoration: underline; font-size: 15pt; }
+        .wc-cert { font-family: 'Times New Roman', 'Arabic Typesetting', 'Segoe UI', Tahoma, serif; color: #000; direction: rtl; font-size: 14pt; line-height: 1.85; padding-top: 4px; }
+        .wc-top { position: relative; min-height: 76px; margin-bottom: 6px; }
+        .wc-top-logo { position: absolute; top: 0; right: 0; width: 118px; text-align: right; }
+        .wc-top-logo img { max-height: 70px; max-width: 114px; object-fit: contain; display: block; margin-right: 0; margin-left: auto; }
+        .wc-top-center { text-align: center; font-weight: bold; font-size: 13.5pt; line-height: 1.5; padding: 0 124px; }
+        .wc-bilingual { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 12px; }
+        .wc-bi-ar { text-align: right; font-size: 13pt; line-height: 1.48; }
+        .wc-bi-fr { direction: ltr; text-align: left; font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.42; }
+        .wc-meta { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 24px; font-size: 12.5pt; }
+        .wc-meta-date { padding-left: 90px; direction: ltr; font-family: 'Times New Roman', serif; font-weight: 600; }
+        .wc-title { text-align: center; font-size: 22pt; font-weight: bold; margin: 12px 0 26px; color: #000; }
+        .wc-intro { margin: 0 0 16px; text-align: right; line-height: 1.9; }
+        .wc-row { display: flex; align-items: baseline; gap: 18px; margin: 10px 0; font-size: 14pt; }
+        .wc-lbl { min-width: 165px; white-space: nowrap; }
+        .wc-val { flex: 1; }
+        .wc-closing { margin: 24px 0 0; text-align: center; font-size: 13.8pt; }
+        .wc-sig { margin-top: 42px; display: flex; justify-content: flex-end; padding-left: 52px; }
+        .wc-sig-box { text-align: center; min-width: 190px; }
+        .wc-sig-title { font-size: 14.5pt; font-weight: bold; }
+        .wc-sig-space { margin-top: 10px; min-height: 90px; }
         .drt-form { color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .drt-form.drt-fr { direction: ltr; text-align: left; font-family: Arial, Helvetica, 'Cairo', sans-serif; font-size: 10.5pt; line-height: 1.38; }
         .drt-form.drt-ar { direction: rtl; text-align: right; font-family: 'Times New Roman', 'Cairo', Tahoma, serif; font-size: 11.8pt; line-height: 1.42; }
@@ -1311,17 +1331,64 @@
 
         if (dt.includes('شهادة عمل')) {
             if (workCertPrintMode === 'official') {
-                title = 'شــهــادة عــمــل';
-                body = `<p>يشهد الموقع أسفله، <strong>${dirTitle}</strong>، بأن السيد(ة):</p>
-                    <table class="doc-table">
-                        <tr><th>الاسم واللقب</th><td><strong>${empName}</strong></td></tr>
-                        <tr><th>رقم التسجيل الوظيفي</th><td>${empMat}</td></tr>
-                        <tr><th>منصب العمل / الرتبة</th><td>${empJob}</td></tr>
-                        <tr><th>الهيكل الإداري</th><td>${empStruct}</td></tr>
-                        <tr><th>تاريخ التوظيف</th><td>${empHire}</td></tr>
-                    </table>
-                    <p>يزاول(تزاول) مهامه(ها) بصفة فعلية ومستمرة على مستوى مصالحنا منذ التاريخ المذكور أعلاه وإلى غاية يومنا هذا.</p>
-                    <p>سُلّمت هذه الشهادة للمعني(ة) بناءً على طلبه(ها) لاستعمالها في: <strong>${purpose}</strong>، وفي حدود ما يسمح به القانون.</p>`;
+                const empProfile = allEmployees.find(e => (r.ownerId && e.id === r.ownerId) || e.matricule === r.matricule) || null;
+                const toSlashDate = (v) => {
+                    const s = String(v || '').trim();
+                    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                    return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
+                };
+                const empHireSlash = escapeHtml(hireSource ? toSlashDate(hireSource) : '....../....../......');
+                const birthDateRaw = (empProfile && empProfile.birthDate) || r.birthDate || '';
+                const birthPlaceRaw = (empProfile && empProfile.birthPlace) || r.birthPlace || '';
+                const empBirthStr = birthDateRaw
+                    ? `${escapeHtml(toSlashDate(birthDateRaw))}${birthPlaceRaw ? ` ، ${escapeHtml(birthPlaceRaw)}` : ''}`
+                    : (birthPlaceRaw ? `....../....../...... ، ${escapeHtml(birthPlaceRaw)}` : '....../....../...... ، ..................');
+                const wcRef = r.refNumber ? escapeHtml(r.refNumber) : `.......... / أ.و.ت.ق.م / ${new Date().getFullYear()}`;
+                const wcMonths = ['JAN', 'FEV', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOUT', 'SEPT', 'OCT', 'NOV', 'DEC'];
+                const nowDt = new Date();
+                const wcDateStr = `${String(nowDt.getDate()).padStart(2, '0')} ${wcMonths[nowDt.getMonth()]} ${nowDt.getFullYear()}`;
+                document.getElementById('a4Sheet').innerHTML = `
+                    <div class="wc-cert">
+                        <div class="wc-top">
+                            <div class="wc-top-logo">${logoHtml()}</div>
+                            <div class="wc-top-center">
+                                الجمهورية الجزائرية الديمقراطية الشعبية<br>
+                                وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة
+                            </div>
+                        </div>
+                        <div class="wc-bilingual">
+                            <div class="wc-bi-ar">
+                                الوكالة الوطنية<br>
+                                لتسيير القرض المصغر<br>
+                                الفرع الجهوي تيارت<br>
+                                الوكالة الولائية تيسمسيلت
+                            </div>
+                            <div class="wc-bi-fr">
+                                Agence Nationale<br>
+                                de Gestion du Micro Crédit<br>
+                                Antenne Régionale de Tiaret<br>
+                                Direction de Wilaya de Tissemsilt
+                            </div>
+                        </div>
+                        <div class="wc-meta">
+                            <span>رقم: ${wcRef}</span>
+                            <span class="wc-meta-date">${wcDateStr}</span>
+                        </div>
+                        <div class="wc-title">شهادة عمل</div>
+                        <p class="wc-intro">نحن الموقعون أدناه، الوكالة الوطنية لتسيير القرض المصغر الكائن مقرها حي 100 سكن وظيفي طريق حمادية تيسمسيلت</p>
+                        <div class="wc-row"><span class="wc-lbl">نشهد أن السيد (ة) :</span><span class="wc-val"><strong>${empName}</strong></span></div>
+                        <div class="wc-row"><span class="wc-lbl">تاريخ ومكان الإزدياد:</span><span class="wc-val">${empBirthStr}</span></div>
+                        <div class="wc-row"><span class="wc-lbl">يعمل (تعمل) على مستوى وكالتنا منذ تاريخ</span><span class="wc-val"><strong>${empHireSlash}</strong> &nbsp; إلى يومنا هذا</span></div>
+                        <div class="wc-row"><span class="wc-lbl">ويشغل (تشغل) حاليا منصب:</span><span class="wc-val"><strong>${empJob}</strong></span></div>
+                        <p class="wc-closing">سلمت هذه الشهادة للمعني بالأمر للإدلاء بها في حدود ما يسمح به القانون.</p>
+                        <div class="wc-sig">
+                            <div class="wc-sig-box">
+                                <div class="wc-sig-title">المدير الولائي</div>
+                                <div class="wc-sig-space">${dirName}</div>
+                            </div>
+                        </div>
+                    </div>`;
+                return;
             } else {
                 title = 'طــلــب شــهــادة عــمــل';
                 headerHtml = `<div style="text-align:left;font-weight:bold;margin-bottom:14px;">تيسمسيلت في: ${todayStr}</div>`;
