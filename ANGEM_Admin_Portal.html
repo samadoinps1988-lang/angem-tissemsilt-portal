@@ -1433,7 +1433,7 @@
                         <div class="wc-sig">
                             <div class="wc-sig-box">
                                 <div class="wc-sig-title">المدير الولائي</div>
-                                <div class="wc-sig-space">${dirName}</div>
+                                <div class="wc-sig-space"></div>
                             </div>
                         </div>
                     </div>`;
@@ -1578,6 +1578,8 @@
                 ? ((branding.directorTitle || 'مدير الوكالة الولائية تيسمسيلت') + (branding.directorName ? ' — ' + branding.directorName : ''))
                 : ("Directeur de l'Agence Wilaya de Tissemsilt" + (branding.directorName ? ' — ' + branding.directorName : ''));
 
+            const drtBirthDate = String((empProfile && empProfile.birthDate) || (official && official.birthDate) || r.birthDate || '').trim();
+            const drtBirthPlace = String((empProfile && empProfile.birthPlace) || (official && official.birthPlace) || r.birthPlace || '').trim();
             const sheet = document.getElementById('a4Sheet');
             sheet.innerHTML = `
                 <div class="ats-editor" contenteditable="false">
@@ -1587,8 +1589,8 @@
                             <label>اللقب<input id="drt_nom" value="${escapeHtml(lastName)}"></label>
                             <label>الاسم<input id="drt_pre" value="${escapeHtml(firstName)}"></label>
                             <label>رقم التسجيل (CNAS)<input id="drt_num" inputmode="numeric" value="${escapeHtml(empSsn)}"></label>
-                            <label>تاريخ الازدياد<input type="date" id="drt_ne"></label>
-                            <label>مكان الازدياد<input id="drt_lieu_n"></label>
+                            <label>تاريخ الازدياد<input type="date" id="drt_ne" value="${escapeHtml(DATE_RE.test(drtBirthDate) ? drtBirthDate : '')}"></label>
+                            <label>مكان الازدياد<input id="drt_lieu_n" value="${escapeHtml(drtBirthPlace)}"></label>
                             <label>تاريخ التوقف عن العمل<input type="date" id="drt_dern"></label>
                             <label>تاريخ استئناف العمل<input type="date" id="drt_rep" value="${escapeHtml(repIso)}"></label>
                             <label>لم يستأنف إلى يومنا هذا<input type="date" id="drt_non"></label>
@@ -1727,6 +1729,8 @@
                     <input id="ats_r${i}c" readonly placeholder="9%">
                 </div>`).join('');
 
+            const atsBirthDate = String((empProfile && empProfile.birthDate) || (official && official.birthDate) || r.birthDate || '').trim();
+            const atsBirthPlace = String((empProfile && empProfile.birthPlace) || (official && official.birthPlace) || r.birthPlace || '').trim();
             const sheet = document.getElementById('a4Sheet');
             sheet.innerHTML = `
                 <div class="ats-editor" contenteditable="false">
@@ -1739,8 +1743,8 @@
                             <label>عنوان رب العمل<input id="ats_e_adr" value="${escapeHtml(savedEmp.e_adr || 'Cité 100 Logts, Route de Hamadia, Tissemsilt')}"></label>
                             <label>اللقب والاسم (الأجير)<input id="ats_s_nom" value="${escapeHtml(rawFullName)}"></label>
                             <label>رقم التسجيل (CNAS)<input id="ats_s_num" inputmode="numeric" value="${escapeHtml(empSsn)}"></label>
-                            <label>تاريخ الازدياد<input type="date" id="ats_s_ne"></label>
-                            <label>مكان الازدياد<input id="ats_s_lieu"></label>
+                            <label>تاريخ الازدياد<input type="date" id="ats_s_ne" value="${escapeHtml(DATE_RE.test(atsBirthDate) ? atsBirthDate : '')}"></label>
+                            <label>مكان الازدياد<input id="ats_s_lieu" value="${escapeHtml(atsBirthPlace)}"></label>
                             <label>عنوان الأجير<input id="ats_s_adr" value="${escapeHtml(empAddrVal)}"></label>
                             <label>المهنة<input id="ats_s_prof" value="${escapeHtml(empJobVal)}"></label>
                             <label>تاريخ التوظيف<input type="date" id="ats_s_rec" value="${escapeHtml(empHireIso)}"></label>
