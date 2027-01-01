@@ -836,7 +836,11 @@
             ) {
                 if (webviewBanner) webviewBanner.classList.remove('hidden');
             }
-            showToast(`تعذر إكمال تسجيل الدخول${code ? ` (${code})` : ''}. جرّب فتح الصفحة في نافذة مستقلة.`, 'warn');
+            if (code === 'auth/network-request-failed') {
+                showToast('تعذر الاتصال بخدمة Google (تحقق من الإنترنت أو عطّل مانع الإعلانات وافتح البوابة في متصفح Chrome).', 'err');
+            } else {
+                showToast(`تعذر إكمال تسجيل الدخول${code ? ` (${code})` : ''}. جرّب فتح الصفحة في نافذة مستقلة.`, 'warn');
+            }
         }
     }
 
