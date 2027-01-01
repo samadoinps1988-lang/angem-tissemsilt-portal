@@ -1248,7 +1248,17 @@
             await withTimeout(updateDoc(empRef, empUpdatePayload));
 
             failStage = 'req_create';
-            await withTimeout(setDoc(reqRef, reqPayload));
+            await new Promise((r) => setTimeout(r, 400));
+            try {
+                await withTimeout(setDoc(reqRef, reqPayload));
+            } catch (firstReqErr) {
+                if (firstReqErr && firstReqErr.code === 'permission-denied') {
+                    await new Promise((r) => setTimeout(r, 900));
+                    await withTimeout(setDoc(reqRef, reqPayload));
+                } else {
+                    throw firstReqErr;
+                }
+            }
 
             registeredProfile = Object.assign({}, existing, identity, {
                 birthDate: empUpdatePayload.birthDate,
@@ -1289,7 +1299,10 @@
                     const hrOk = rd && (!rd.hireDate || rd.hireDate === p.hireDate) ? 1 : 0;
                     const emE = rd && (rd.authorizedEmail || '').toLowerCase() === (u.email || '').toLowerCase() ? 1 : 0;
                     const empV = ['leaveSubType','leaveDuration','dateFrom','dateTo','absenceType','absDateOut','absTimeOut','absDateIn','absTimeIn','targetMonth','notes'].map(k => p[k] === '' ? 1 : 0).join('');
-                    diag += ` {exLr=${exactLr}, idOk=${idOk}, k=${reqKeysCount}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}, r=${rOk}${fnOk}${jtOk}${asOk}${hrOk}${emE}, ev=${empV}}`;
+                    const oOk = p.ownerId === u.uid ? 1 : 0;
+                    const dtOk = p.docType === "طلب شهادة عمل (Demande d'attestation de travail)" ? 1 : 0;
+                    const stOk = p.status === 'قيد المعالجة' ? 1 : 0;
+                    diag += ` {exLr=${exactLr}, idOk=${idOk}, k=${reqKeysCount}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}, r=${rOk}${fnOk}${jtOk}${asOk}${hrOk}${emE}, ev=${empV}, o=${oOk}${dtOk}${stOk}}`;
                 } catch (_) {}
             }
             const msgText = code === 'permission-denied'
