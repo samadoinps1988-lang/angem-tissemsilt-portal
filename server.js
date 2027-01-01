@@ -16,7 +16,9 @@ const ROUTES = {
   '/angem-logo.png': { file: 'angem-logo.png', type: 'image/png' },
   '/cnas-logo.png': { file: 'cnas-logo.png', type: 'image/png' },
   '/ats-page1.jpg': { file: 'ats-page1.jpg', type: 'image/jpeg' },
-  '/ats-page2.jpg': { file: 'ats-page2.jpg', type: 'image/jpeg' }
+  '/ats-page2.jpg': { file: 'ats-page2.jpg', type: 'image/jpeg' },
+  '/drt-fr.jpg': { file: 'drt-fr.jpg', type: 'image/jpeg' },
+  '/drt-ar.jpg': { file: 'drt-ar.jpg', type: 'image/jpeg' }
 };
 
 const server = http.createServer((req, res) => {
