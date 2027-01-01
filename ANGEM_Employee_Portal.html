@@ -1217,10 +1217,14 @@
         } catch (err) {
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : 'unknown';
+            let diag = '';
+            if (code === 'permission-denied' && failStage === 'req_create') {
+                diag = ` [type=${docType.slice(0,12)}, abs=${absenceType || '-'}, out=${absDateOut || '-'}, in=${absDateIn || '-'}]`;
+            }
             const msgText = code === 'permission-denied'
                 ? ((failStage === 'claim' || failStage === 'profile')
                     ? `تعذر تفعيل الحساب [${failStage} / ${code}]: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.`
-                    : `تعذر إرسال الطلب [${failStage} / ${code}]: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية.`)
+                    : `تعذر إرسال الطلب [${failStage} / ${code}]${diag}: يُرجى الانتظار 10 ثوانٍ بين كل طلبين، أو التحقق من تفعيل بريدك في القائمة الرسمية.`)
                 : code === 'deadline-exceeded'
                     ? `استغرق الاتصال بالخادم وقتاً طويلاً [${failStage} / timeout]. تأكد من قوة الإنترنت وأعد المحاولة.`
                     : `تعذر إرسال الطلب [${failStage} / ${code}]: يرجى التأكد من الاتصال بالإنترنت والمحاولة مجدداً.`;
