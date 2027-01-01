@@ -299,15 +299,24 @@ service cloud.firestore {
         );
     }
 
-    function isValidRequestLinks(requestId, data, empPath, claimPath) {
+    function isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath) {
+      let r = get(rosterPath).data;
       let emp = get(empPath).data;
-      return emp.matricule == data.matricule
+      return r.get('authorizedEmail', '') != ''
+        && r.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower()
+        && data.fullName == r.fullName
+        && data.jobTitle == r.jobTitle
+        && data.adminStructure == r.adminStructure
+        && (r.get('hireDate', '') == '' || data.get('hireDate', '') == r.get('hireDate', ''))
+        && emp.matricule == data.matricule
         && emp.get('lastRequestId', '') == requestId
-        && exists(claimPath)
         && get(claimPath).data.ownerId == request.auth.uid;
     }
 
     function isValidRequestCreate(requestId, data) {
+      let rosterPath = /databases/$(database)/documents/agency_roster/$(data.matricule);
+      let empPath = /databases/$(database)/documents/employees_directory/$(request.auth.uid);
+      let claimPath = /databases/$(database)/documents/matricule_claims/$(data.matricule);
       return isVerifiedUser()
         && requestId.matches('^[A-Za-z0-9]{15,64}$')
         && isValidHrRequest(data)
@@ -318,15 +327,10 @@ service cloud.firestore {
         && !('archived' in data)
         && !('archivedAt' in data)
         && data.createdAt == request.time
-        && isAllowedByRoster(data.matricule)
-        && matchesRosterFields(data)
-        && exists(/databases/$(database)/documents/employees_directory/$(request.auth.uid))
-        && isValidRequestLinks(
-          requestId,
-          data,
-          /databases/$(database)/documents/employees_directory/$(request.auth.uid),
-          /databases/$(database)/documents/matricule_claims/$(data.matricule)
-        );
+        && exists(rosterPath)
+        && exists(empPath)
+        && exists(claimPath)
+        && isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath);
     }
 
     match /settings/{docId} {
