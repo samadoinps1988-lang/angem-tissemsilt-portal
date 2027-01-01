@@ -1019,10 +1019,11 @@
         const dateTo = isLeave ? cleanDate(document.getElementById('dateTo').value) : '';
 
         const absenceType = isAbsence ? document.getElementById('absenceType').value : '';
+        const isFullDayAbs = absenceType === 'غياب يوم كامل';
         const absDateOut = isAbsence ? cleanDate(document.getElementById('absDateOut').value) : '';
-        const absTimeOut = isAbsence ? cleanTime(document.getElementById('absTimeOut').value) : '';
+        const absTimeOut = (isAbsence && !isFullDayAbs) ? cleanTime(document.getElementById('absTimeOut').value) : '';
         const absDateIn = isAbsence ? cleanDate(document.getElementById('absDateIn').value) : '';
-        const absTimeIn = isAbsence ? cleanTime(document.getElementById('absTimeIn').value) : '';
+        const absTimeIn = (isAbsence && !isFullDayAbs) ? cleanTime(document.getElementById('absTimeIn').value) : '';
 
         const targetMonth = isSalaryOrAts ? document.getElementById('targetMonth').value.trim().slice(0, 60) : '';
         const notes = document.getElementById('notes').value.trim().slice(0, 2000);
@@ -1219,7 +1220,7 @@
             const code = err && err.code ? err.code : 'unknown';
             let diag = '';
             if (code === 'permission-denied' && failStage === 'req_create') {
-                diag = ` [type=${docType.slice(0,12)}, abs=${absenceType || '-'}, out=${absDateOut || '-'}, in=${absDateIn || '-'}]`;
+                diag = ` [t=${docType.slice(0,8)}, h=${identity.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}, o=${absDateOut || '-'}/${absTimeOut || '-'}, i=${absDateIn || '-'}/${absTimeIn || '-'}]`;
             }
             const msgText = code === 'permission-denied'
                 ? ((failStage === 'claim' || failStage === 'profile')
