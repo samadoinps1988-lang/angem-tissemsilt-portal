@@ -391,7 +391,7 @@
             <span id="connText">جاري الاتصال ببوابة الوكالة...</span>
         </span>
         <div class="header-actions">
-            <button type="button" id="installDesktopBtn" class="nav-link-btn hidden" onclick="installDesktopApp()">💻 تثبيت كبرنامج مكتبي</button>
+            <button type="button" id="installDesktopBtn" class="nav-link-btn" onclick="installDesktopApp()">💻 تثبيت كبرنامج مكتبي</button>
             <a href="/admin" class="nav-link-btn">⚙️ فضاء الإدارة</a>
             <button type="button" id="authBtn" class="btn-lookup" style="background:#1e293b; font-size:11.5px; padding:6px 11px;" onclick="handleAuthClick()">
                 تسجيل الدخول بحساب Google
@@ -1415,6 +1415,9 @@
     window.handleAuthClick = handleAuthClick;
 
     let deferredInstallPrompt = null;
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        document.getElementById('installDesktopBtn')?.classList.add('hidden');
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -1426,13 +1429,13 @@
         showToast('تم تثبيت البرنامج على سطح المكتب بنجاح.', 'ok');
     });
     async function installDesktopApp() {
-        if (!deferredInstallPrompt) {
-            showToast('اضغط على أيقونة التثبيت في شريط عنوان المتصفح (Chrome / Edge).', 'warn');
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
             return;
         }
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+        alert('لتثبيت البوابة كبرنامج مكتبي على Windows:\n\n• في متصفح Chrome: اضغط قائمة (⋮) أعلى المتصفح ← حفظ ومشاركة (Cast, save, and share) ← تثبيت الصفحة كتطبيق (Install page as app).\n\n• في متصفح Edge: اضغط قائمة (⋯) أعلى المتصفح ← التطبيقات (Apps) ← تثبيت هذا الموقع كتطبيق.');
     }
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});

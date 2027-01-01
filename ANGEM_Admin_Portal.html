@@ -311,7 +311,7 @@
             </div>
         </div>
         <div class="top-actions">
-            <button type="button" id="installDesktopBtn" class="btn btn-outline hidden" onclick="installDesktopApp()">💻 تثبيت كبرنامج مكتبي</button>
+            <button type="button" id="installDesktopBtn" class="btn btn-outline" onclick="installDesktopApp()">💻 تثبيت كبرنامج مكتبي</button>
             <a href="/" class="btn btn-outline">بوابة الموظف</a>
             <span id="adminUserEmail" style="font-size:12px; color:var(--text-muted); font-weight:700;"></span>
             <button type="button" id="adminAuthBtn" class="btn btn-primary" onclick="handleAdminAuth()">تسجيل الدخول بحساب Google</button>
@@ -2450,6 +2450,9 @@
     window.handleLogoFile = handleLogoFile;
     window.resetBrandingLogo = resetBrandingLogo;
     let deferredInstallPrompt = null;
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        document.getElementById('installDesktopBtn')?.classList.add('hidden');
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
@@ -2461,13 +2464,13 @@
         showToast('تم تثبيت لوحة الإدارة على سطح المكتب بنجاح.', 'ok');
     });
     async function installDesktopApp() {
-        if (!deferredInstallPrompt) {
-            showToast('اضغط على أيقونة التثبيت في شريط عنوان المتصفح (Chrome / Edge).', 'warn');
+        if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
             return;
         }
-        deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+        alert('لتثبيت لوحة الإدارة كبرنامج مكتبي على Windows:\n\n• في متصفح Chrome: اضغط قائمة (⋮) أعلى المتصفح ← حفظ ومشاركة (Cast, save, and share) ← تثبيت الصفحة كتطبيق (Install page as app).\n\n• في متصفح Edge: اضغط قائمة (⋯) أعلى المتصفح ← التطبيقات (Apps) ← تثبيت هذا الموقع كتطبيق.');
     }
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
