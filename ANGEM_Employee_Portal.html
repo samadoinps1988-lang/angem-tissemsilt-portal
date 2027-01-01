@@ -1237,7 +1237,7 @@
             const lastReqAgo = (existing.lastRequestAt && typeof existing.lastRequestAt.toMillis === 'function')
                 ? Math.round((Date.now() - existing.lastRequestAt.toMillis()) / 1000)
                 : 'none';
-            reqDiagSnapshot = ` [t=${docType.slice(0,6)}, c=${hasOwnClaim ? 1 : 0}, ago=${lastReqAgo}s, rh=${latestRoster.hireDate || '-'}, eh=${existing.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}]`;
+            reqDiagSnapshot = ` [id=${reqRef.id.slice(0,5)}, t=${docType.slice(0,6)}, c=${hasOwnClaim ? 1 : 0}, ago=${lastReqAgo}s, rh=${latestRoster.hireDate || '-'}, eh=${existing.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}]`;
             failStage = 'emp_update';
             await withTimeout(updateDoc(empRef, empUpdatePayload));
 
@@ -1260,7 +1260,20 @@
         } catch (err) {
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : 'unknown';
-            const diag = (code === 'permission-denied' && (failStage === 'req_create' || failStage === 'req_batch')) ? reqDiagSnapshot : '';
+            let diag = (code === 'permission-denied' && (failStage === 'req_create' || failStage === 'req_batch')) ? reqDiagSnapshot : '';
+            if (code === 'permission-denied' && failStage === 'req_create' && auth.currentUser) {
+                try {
+                    const u = auth.currentUser;
+                    const mat = (registeredProfile && registeredProfile.matricule) || '';
+                    const [eS, cS] = await Promise.all([
+                        getDoc(doc(db, 'employees_directory', u.uid)),
+                        mat ? getDoc(doc(db, 'matricule_claims', mat)) : Promise.resolve(null)
+                    ]);
+                    const ed = eS && eS.exists() ? eS.data() : null;
+                    const cd = cS && cS.exists() ? cS.data() : null;
+                    diag += ` {lr=${ed && ed.lastRequestId ? ed.lastRequestId.slice(0,5) : '-'}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}}`;
+                } catch (_) {}
+            }
             const msgText = code === 'permission-denied'
                 ? ((failStage === 'claim' || failStage === 'profile')
                     ? `تعذر تفعيل الحساب [${failStage} / ${code}]: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.`
