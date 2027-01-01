@@ -568,6 +568,23 @@
                         <label style="display:block; font-size:13px; font-weight:700; margin:14px 0 5px;">اسم ولقب المسؤول الموقع</label>
                         <input type="text" id="settingDirectorName" maxlength="120" placeholder="اسم المدير" oninput="scheduleSettingsAutoSave()">
 
+                        <label style="display:block; font-size:13px; font-weight:700; margin:14px 0 5px;">رقم الضمان الاجتماعي للوكالة (رقم المنخرط CNAS)</label>
+                        <input type="text" id="settingCnasAdherentNo" maxlength="32" inputmode="numeric" placeholder="رقم المنخرط N° Adhérent" oninput="scheduleSettingsAutoSave()">
+
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;">
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">رقم هاتف الوكالة</label>
+                                <input type="text" id="settingAgencyPhone" maxlength="32" placeholder="046-XX-XX-XX" oninput="scheduleSettingsAutoSave()">
+                            </div>
+                            <div>
+                                <label style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">رقم الفاكس</label>
+                                <input type="text" id="settingAgencyFax" maxlength="32" placeholder="046-XX-XX-XX" oninput="scheduleSettingsAutoSave()">
+                            </div>
+                        </div>
+
+                        <label style="display:block; font-size:13px; font-weight:700; margin:14px 0 5px;">البريد الإلكتروني للوكالة</label>
+                        <input type="email" id="settingAgencyEmail" maxlength="254" placeholder="agency@angem.dz" oninput="scheduleSettingsAutoSave()">
+
                         <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; align-items:center;">
                             <button type="button" id="saveSettingsBtn" class="btn btn-primary" onclick="saveBrandingSettings(false)">💾 حفظ الإعدادات</button>
                             <button type="button" class="btn btn-outline" onclick="resetBrandingLogo()">استعادة الشعار الافتراضي</button>
@@ -1847,7 +1864,7 @@
                         <summary>⚙️ بيانات رب العمل والأجير (تظهر مباشرة فوق نموذج CNAS)</summary>
                         <div class="ats-ed-grid">
                             <label>لقب واسم رب العمل<input id="ats_e_nom" value="${escapeHtml(savedEmp.e_nom || '')}"></label>
-                            <label>رقم المنخرط (N° Adhérent)<input id="ats_e_num" inputmode="numeric" value="${escapeHtml(savedEmp.e_num || '')}"></label>
+                            <label>رقم المنخرط (N° Adhérent)<input id="ats_e_num" inputmode="numeric" value="${escapeHtml(branding.cnasAdherentNo || savedEmp.e_num || '')}"></label>
                             <label>الطبيعة الاجتماعية<input id="ats_e_rs" value="${escapeHtml(savedEmp.e_rs || 'الوكالة الوطنية لتسيير القرض المصغر - تيسمسيلت')}"></label>
                             <label>عنوان رب العمل<input id="ats_e_adr" value="${escapeHtml(savedEmp.e_adr || 'Cité 100 Logts, Route de Hamadia, Tissemsilt')}"></label>
                             <label>اللقب والاسم (الأجير)<input id="ats_s_nom" value="${escapeHtml(rawFullName)}"></label>
@@ -2527,7 +2544,21 @@
         const stEl = document.getElementById('settingsAutoSaveStatus');
         const directorTitle = document.getElementById('settingDirectorTitle').value.trim().slice(0, 150) || 'مدير الوكالة الولائية تيسمسيلت';
         const directorName = document.getElementById('settingDirectorName').value.trim().slice(0, 120);
+        const cnasAdherentNo = (document.getElementById('settingCnasAdherentNo')?.value || '').trim().slice(0, 32);
+        const agencyPhone = (document.getElementById('settingAgencyPhone')?.value || '').trim().slice(0, 32);
+        const agencyFax = (document.getElementById('settingAgencyFax')?.value || '').trim().slice(0, 32);
+        const agencyEmail = (document.getElementById('settingAgencyEmail')?.value || '').trim().toLowerCase().slice(0, 254);
         const logoDataUrl = pendingLogoDataUrl || '';
+        if (cnasAdherentNo && !SSN_RE.test(cnasAdherentNo)) {
+            if (stEl) { stEl.style.color = '#b91c1c'; stEl.textContent = 'صيغة رقم المنخرط غير صالحة'; }
+            showToast('صيغة رقم الضمان الاجتماعي غير صالحة (أرقام/أحرف إنجليزية ومسافات أو - فقط).', 'warn');
+            return;
+        }
+        if (agencyEmail && !EMAIL_RE.test(agencyEmail)) {
+            if (stEl) { stEl.style.color = '#b91c1c'; stEl.textContent = 'صيغة البريد الإلكتروني غير صالحة'; }
+            showToast('صيغة البريد الإلكتروني للوكالة غير صالحة.', 'warn');
+            return;
+        }
         try {
             const batch = writeBatch(db);
             batch.set(doc(db, 'settings', 'branding'), {
@@ -2537,10 +2568,14 @@
             batch.set(doc(db, 'settings', 'signatory'), {
                 directorTitle,
                 directorName,
+                cnasAdherentNo,
+                agencyPhone,
+                agencyFax,
+                agencyEmail,
                 updatedAt: serverTimestamp()
             });
             await batch.commit();
-            branding = { logoDataUrl, directorTitle, directorName };
+            branding = { logoDataUrl, directorTitle, directorName, cnasAdherentNo, agencyPhone, agencyFax, agencyEmail };
             if (stEl) { stEl.style.color = '#15803d'; stEl.textContent = '✓ تم الحفظ تلقائياً'; }
             if (!isAuto) showToast('تم حفظ إعدادات الوكالة والشعار والتوقيع بنجاح.', 'ok');
         } catch (err) {
@@ -2602,7 +2637,11 @@
             branding = {
                 logoDataUrl: bd.logoDataUrl || '',
                 directorName: sd.directorName || '',
-                directorTitle: sd.directorTitle || 'مدير الوكالة الولائية تيسمسيلت'
+                directorTitle: sd.directorTitle || 'مدير الوكالة الولائية تيسمسيلت',
+                cnasAdherentNo: sd.cnasAdherentNo || '',
+                agencyPhone: sd.agencyPhone || '',
+                agencyFax: sd.agencyFax || '',
+                agencyEmail: sd.agencyEmail || ''
             };
         } catch (err) {
             handleFirestoreError(err, OperationType.GET, 'settings/branding');
@@ -2610,6 +2649,10 @@
         pendingLogoDataUrl = branding.logoDataUrl || '';
         document.getElementById('settingDirectorTitle').value = branding.directorTitle;
         document.getElementById('settingDirectorName').value = branding.directorName;
+        if (document.getElementById('settingCnasAdherentNo')) document.getElementById('settingCnasAdherentNo').value = branding.cnasAdherentNo || '';
+        if (document.getElementById('settingAgencyPhone')) document.getElementById('settingAgencyPhone').value = branding.agencyPhone || '';
+        if (document.getElementById('settingAgencyFax')) document.getElementById('settingAgencyFax').value = branding.agencyFax || '';
+        if (document.getElementById('settingAgencyEmail')) document.getElementById('settingAgencyEmail').value = branding.agencyEmail || '';
         updateSettingsLogoPreview(pendingLogoDataUrl);
 
         reqLimit = 50;

@@ -91,9 +91,13 @@ service cloud.firestore {
 
     function isValidSignatory(data) {
       return data.keys().hasAll(['directorName', 'directorTitle', 'updatedAt'])
-        && data.keys().hasOnly(['directorName', 'directorTitle', 'updatedAt'])
+        && data.keys().hasOnly(['directorName', 'directorTitle', 'cnasAdherentNo', 'agencyPhone', 'agencyFax', 'agencyEmail', 'updatedAt'])
         && data.directorName is string && data.directorName.size() <= 120
         && data.directorTitle is string && data.directorTitle.size() > 0 && data.directorTitle.size() <= 150
+        && isValidOptionalSsn(data, 'cnasAdherentNo')
+        && isOptionalString(data, 'agencyPhone', 32)
+        && isOptionalString(data, 'agencyFax', 32)
+        && isValidOptionalEmail(data, 'agencyEmail')
         && data.updatedAt is timestamp;
     }
 
