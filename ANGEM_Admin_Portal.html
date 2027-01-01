@@ -186,12 +186,12 @@
         .wc-top { position: relative; min-height: 76px; margin-bottom: 6px; }
         .wc-top-logo { position: absolute; top: 0; right: 0; width: 118px; text-align: right; }
         .wc-top-logo img { max-height: 70px; max-width: 114px; object-fit: contain; display: block; margin-right: 0; margin-left: auto; }
-        .wc-top-center { text-align: center; font-weight: bold; font-size: 13.5pt; line-height: 1.5; padding: 0 124px; }
+        .wc-top-center { text-align: center; font-weight: bold; font-size: 13pt; line-height: 1.55; padding: 0 88px 0 20px; }
         .wc-bilingual { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-top: 12px; }
         .wc-bi-ar { text-align: right; font-size: 13pt; line-height: 1.48; }
         .wc-bi-fr { direction: ltr; text-align: left; font-family: 'Times New Roman', serif; font-size: 12pt; line-height: 1.42; }
         .wc-meta { display: flex; justify-content: space-between; align-items: baseline; margin: 10px 0 24px; font-size: 12.5pt; }
-        .wc-meta-date { padding-left: 90px; direction: ltr; font-family: 'Times New Roman', serif; font-weight: 600; }
+        .wc-meta-date { padding-left: 90px; direction: rtl; font-weight: 700; }
         .wc-title { text-align: center; font-size: 22pt; font-weight: bold; margin: 12px 0 26px; color: #000; }
         .wc-intro { margin: 0 0 16px; text-align: right; line-height: 1.9; }
         .wc-row { display: flex; align-items: baseline; gap: 18px; margin: 10px 0; font-size: 14pt; }
@@ -1344,7 +1344,7 @@
                     ? `${escapeHtml(toSlashDate(birthDateRaw))}${birthPlaceRaw ? ` ، ${escapeHtml(birthPlaceRaw)}` : ''}`
                     : (birthPlaceRaw ? `....../....../...... ، ${escapeHtml(birthPlaceRaw)}` : '....../....../...... ، ..................');
                 const wcRef = r.refNumber ? escapeHtml(r.refNumber) : `.......... / أ.و.ت.ق.م / ${new Date().getFullYear()}`;
-                const wcMonths = ['JAN', 'FEV', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOUT', 'SEPT', 'OCT', 'NOV', 'DEC'];
+                const wcMonths = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
                 const nowDt = new Date();
                 const wcDateStr = `${String(nowDt.getDate()).padStart(2, '0')} ${wcMonths[nowDt.getMonth()]} ${nowDt.getFullYear()}`;
                 document.getElementById('a4Sheet').innerHTML = `
@@ -1353,7 +1353,7 @@
                             <div class="wc-top-logo">${logoHtml()}</div>
                             <div class="wc-top-center">
                                 الجمهورية الجزائرية الديمقراطية الشعبية<br>
-                                وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة
+                                <span style="white-space:nowrap;">وزارة اقتصاد المعرفة والمؤسسات الناشئة والمؤسسات المصغرة</span>
                             </div>
                         </div>
                         <div class="wc-bilingual">
@@ -1361,7 +1361,7 @@
                                 الوكالة الوطنية<br>
                                 لتسيير القرض المصغر<br>
                                 الفرع الجهوي تيارت<br>
-                                الوكالة الولائية تيسمسيلت
+                                <strong>الوكالة الولائية تيسمسيلت</strong>
                             </div>
                             <div class="wc-bi-fr">
                                 Agence Nationale<br>
