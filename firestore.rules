@@ -99,12 +99,14 @@ service cloud.firestore {
 
     function isValidRosterEntry(data) {
       return data.keys().hasAll(['matricule', 'fullName', 'jobTitle', 'adminStructure', 'updatedAt'])
-        && data.keys().hasOnly(['matricule', 'fullName', 'jobTitle', 'adminStructure', 'hireDate', 'authorizedEmail', 'updatedAt'])
+        && data.keys().hasOnly(['matricule', 'fullName', 'jobTitle', 'adminStructure', 'hireDate', 'birthDate', 'birthPlace', 'authorizedEmail', 'updatedAt'])
         && data.matricule is string && data.matricule.matches('^[A-Za-z0-9_-]{1,32}$')
         && data.fullName is string && data.fullName.size() > 0 && data.fullName.size() <= 120
         && data.jobTitle is string && data.jobTitle.size() > 0 && data.jobTitle.size() <= 200
         && data.adminStructure is string && data.adminStructure.size() > 0 && data.adminStructure.size() <= 150
         && isValidOptionalDate(data, 'hireDate')
+        && isValidOptionalDate(data, 'birthDate')
+        && isOptionalString(data, 'birthPlace', 120)
         && isValidOptionalEmail(data, 'authorizedEmail')
         && data.updatedAt is timestamp;
     }
@@ -144,7 +146,7 @@ service cloud.firestore {
       return data.keys().hasAll(['ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure', 'updatedAt'])
         && data.keys().hasOnly([
           'ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure',
-          'socialSecurityNo', 'hireDate', 'empAddress', 'empPhone',
+          'socialSecurityNo', 'hireDate', 'birthDate', 'birthPlace', 'empAddress', 'empPhone',
           'updatedAt', 'lastRequestAt', 'lastRequestId'
         ])
         && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
@@ -154,6 +156,8 @@ service cloud.firestore {
         && data.adminStructure is string && data.adminStructure.size() > 0 && data.adminStructure.size() <= 150
         && isValidOptionalSsn(data, 'socialSecurityNo')
         && isValidOptionalDate(data, 'hireDate')
+        && isValidOptionalDate(data, 'birthDate')
+        && isOptionalString(data, 'birthPlace', 120)
         && isOptionalString(data, 'empAddress', 200)
         && isOptionalString(data, 'empPhone', 32)
         && data.updatedAt is timestamp
@@ -195,7 +199,7 @@ service cloud.firestore {
       return data.keys().hasAll(['ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure', 'docType', 'status', 'createdAt'])
         && data.keys().hasOnly([
           'ownerId', 'matricule', 'fullName', 'jobTitle', 'adminStructure',
-          'socialSecurityNo', 'hireDate', 'empAddress', 'empPhone',
+          'socialSecurityNo', 'hireDate', 'birthDate', 'birthPlace', 'empAddress', 'empPhone',
           'docType', 'certPurpose', 'leaveSubType', 'leaveDuration',
           'dateFrom', 'dateTo', 'absenceType', 'absDateOut', 'absTimeOut',
           'absDateIn', 'absTimeIn', 'targetMonth', 'notes', 'status',
@@ -211,6 +215,8 @@ service cloud.firestore {
         && data.createdAt is timestamp
         && isValidOptionalSsn(data, 'socialSecurityNo')
         && isValidOptionalDate(data, 'hireDate')
+        && isValidOptionalDate(data, 'birthDate')
+        && isOptionalString(data, 'birthPlace', 120)
         && isOptionalString(data, 'empAddress', 200)
         && isOptionalString(data, 'empPhone', 32)
         && isOptionalString(data, 'certPurpose', 300)
@@ -260,7 +266,7 @@ service cloud.firestore {
         && areImmutableFieldsUnchanged(['ownerId', 'matricule', 'socialSecurityNo'])
         && data.diff(resource.data).affectedKeys().hasOnly([
           'fullName', 'jobTitle', 'adminStructure', 'hireDate',
-          'empAddress', 'empPhone', 'updatedAt', 'lastRequestAt', 'lastRequestId'
+          'birthDate', 'birthPlace', 'empAddress', 'empPhone', 'updatedAt', 'lastRequestAt', 'lastRequestId'
         ])
         && data.updatedAt == request.time
         && isAllowedByRoster(data.matricule)

@@ -459,6 +459,14 @@
                         <input type="date" id="rosterHireDate">
                     </div>
                     <div>
+                        <label for="rosterBirthDate">تاريخ الازدياد (اختياري)</label>
+                        <input type="date" id="rosterBirthDate">
+                    </div>
+                    <div>
+                        <label for="rosterBirthPlace">مكان الازدياد (اختياري)</label>
+                        <input type="text" id="rosterBirthPlace" maxlength="120" placeholder="مثال: تيسمسيلت">
+                    </div>
+                    <div>
                         <label for="rosterEmail">البريد الإلكتروني المعتمد (Google) *</label>
                         <input type="email" id="rosterEmail" maxlength="254" placeholder="employee@gmail.com">
                     </div>
@@ -627,6 +635,16 @@
                 <div>
                     <label style="font-size:12px; font-weight:700;">الهاتف</label>
                     <input type="text" id="editEmpPhone" maxlength="32">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                    <label style="font-size:12px; font-weight:700;">تاريخ الازدياد</label>
+                    <input type="date" id="editEmpBirthDate">
+                </div>
+                <div>
+                    <label style="font-size:12px; font-weight:700;">مكان الازدياد</label>
+                    <input type="text" id="editEmpBirthPlace" maxlength="120" placeholder="مثال: تيسمسيلت">
                 </div>
             </div>
             <div>
@@ -1376,8 +1394,8 @@
                     return `${m[3]} ${wcMonths[mi] || m[2]} ${m[1]}`;
                 };
                 const empHireAr = escapeHtml(hireSource ? toArMonthDate(hireSource) : '....../....../......');
-                const birthDateRaw = (empProfile && empProfile.birthDate) || r.birthDate || '';
-                const birthPlaceRaw = (empProfile && empProfile.birthPlace) || r.birthPlace || '';
+                const birthDateRaw = (empProfile && empProfile.birthDate) || (official && official.birthDate) || r.birthDate || '';
+                const birthPlaceRaw = (empProfile && empProfile.birthPlace) || (official && official.birthPlace) || r.birthPlace || '';
                 const empBirthStr = birthDateRaw
                     ? `${escapeHtml(toSlashDate(birthDateRaw))}${birthPlaceRaw ? ` ، ${escapeHtml(birthPlaceRaw)}` : ''}`
                     : (birthPlaceRaw ? `....../....../...... ، ${escapeHtml(birthPlaceRaw)}` : '....../....../...... ، ..................');
@@ -1961,6 +1979,9 @@
         const adminStructure = (document.getElementById('rosterStructure').value.trim() || 'الوكالة الولائية تيسمسيلت').slice(0, 150);
         const hireDateRaw = document.getElementById('rosterHireDate').value.trim();
         const hireDate = DATE_RE.test(hireDateRaw) ? hireDateRaw : '';
+        const birthDateRaw = document.getElementById('rosterBirthDate').value.trim();
+        const birthDate = DATE_RE.test(birthDateRaw) ? birthDateRaw : '';
+        const birthPlace = document.getElementById('rosterBirthPlace').value.trim().slice(0, 120);
         const emailRaw = document.getElementById('rosterEmail').value.trim().toLowerCase().slice(0, 254);
 
         if (!MATRICULE_RE.test(matricule) || !fullName || !jobTitle) {
@@ -1969,6 +1990,10 @@
         }
         if (hireDateRaw && !DATE_RE.test(hireDateRaw)) {
             showToast('تاريخ التوظيف غير صالح.', 'warn');
+            return;
+        }
+        if (birthDateRaw && !DATE_RE.test(birthDateRaw)) {
+            showToast('تاريخ الازدياد غير صالح.', 'warn');
             return;
         }
         if (emailRaw && !EMAIL_RE.test(emailRaw)) {
@@ -1981,7 +2006,7 @@
 
         try {
             await setDoc(doc(db, 'agency_roster', matricule), {
-                matricule, fullName, jobTitle, adminStructure, hireDate,
+                matricule, fullName, jobTitle, adminStructure, hireDate, birthDate, birthPlace,
                 authorizedEmail: emailRaw,
                 updatedAt: serverTimestamp()
             });
@@ -1989,6 +2014,8 @@
             document.getElementById('rosterFullName').value = '';
             document.getElementById('rosterJobTitle').value = '';
             document.getElementById('rosterHireDate').value = '';
+            document.getElementById('rosterBirthDate').value = '';
+            document.getElementById('rosterBirthPlace').value = '';
             document.getElementById('rosterEmail').value = '';
             if (hasActiveClaim && emailChanged) {
                 showToast('تم تحديث البريد المعتمد وإيقاف الحساب السابق عن إرسال طلبات جديدة. استخدم «فك القفل» للسماح بتفعيل الحساب الجديد.', 'warn');
@@ -2165,6 +2192,8 @@
         document.getElementById('editEmpJobTitle').value = emp.jobTitle || '';
         document.getElementById('editEmpStructure').value = emp.adminStructure || '';
         document.getElementById('editEmpHireDate').value = emp.hireDate || '';
+        document.getElementById('editEmpBirthDate').value = emp.birthDate || '';
+        document.getElementById('editEmpBirthPlace').value = emp.birthPlace || '';
         document.getElementById('editEmpSsn').value = emp.socialSecurityNo || '';
         document.getElementById('editEmpPhone').value = emp.empPhone || '';
         document.getElementById('editEmpAddress').value = emp.empAddress || '';
@@ -2195,6 +2224,8 @@
         const jobTitle = document.getElementById('editEmpJobTitle').value.trim();
         const adminStructure = (document.getElementById('editEmpStructure').value.trim() || 'الوكالة الولائية تيسمسيلت').slice(0, 150);
         const hireRaw = document.getElementById('editEmpHireDate').value.trim();
+        const birthDateRaw = document.getElementById('editEmpBirthDate').value.trim();
+        const birthPlaceVal = document.getElementById('editEmpBirthPlace').value.trim().slice(0, 120);
         const ssnVal = document.getElementById('editEmpSsn').value.trim().slice(0, 32);
 
         if (!MATRICULE_RE.test(matricule) || !fullName || !jobTitle) {
@@ -2205,6 +2236,12 @@
         }
         if (hireRaw && !DATE_RE.test(hireRaw)) {
             const msg = 'تاريخ التوظيف غير صالح.';
+            setModalStatus(msg);
+            showToast(msg, 'warn');
+            return;
+        }
+        if (birthDateRaw && !DATE_RE.test(birthDateRaw)) {
+            const msg = 'تاريخ الازدياد غير صالح.';
             setModalStatus(msg);
             showToast(msg, 'warn');
             return;
@@ -2228,6 +2265,8 @@
             jobTitle: jobTitle.slice(0, 200),
             adminStructure,
             hireDate: hireRaw,
+            birthDate: birthDateRaw,
+            birthPlace: birthPlaceVal,
             socialSecurityNo: ssnVal,
             empPhone: document.getElementById('editEmpPhone').value.trim().slice(0, 32),
             empAddress: document.getElementById('editEmpAddress').value.trim().slice(0, 200),
@@ -2260,6 +2299,8 @@
                     jobTitle: updates.jobTitle,
                     adminStructure: updates.adminStructure,
                     hireDate: updates.hireDate,
+                    birthDate: updates.birthDate,
+                    birthPlace: updates.birthPlace,
                     authorizedEmail: existingRoster.authorizedEmail || '',
                     updatedAt: serverTimestamp()
                 });

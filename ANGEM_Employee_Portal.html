@@ -467,6 +467,17 @@
             </div>
         </div>
 
+        <div class="grid-2">
+            <div>
+                <label for="birthDate">تاريخ الازدياد:</label>
+                <input type="date" id="birthDate">
+            </div>
+            <div>
+                <label for="birthPlace">مكان الازدياد:</label>
+                <input type="text" id="birthPlace" maxlength="120" placeholder="مثال: تيسمسيلت">
+            </div>
+        </div>
+
         <div class="edit-bar">
             <button type="button" id="saveProfileBtn" class="btn-save-info" onclick="saveMyEmployeeInfo()">💾 حفظ بياناتي</button>
             <span id="profileLockNote" style="font-size:11.5px; color:#1e3a8a;">أدخل رقمك الوظيفي المعتمد واضغط «جلب بياناتي». يتم التفعيل تلقائياً عند مطابقة بريدك الإلكتروني (Google) للقائمة الرسمية لدى الإدارة.</span>
@@ -746,6 +757,8 @@
         document.getElementById('jobTitle').value = emp.jobTitle || '';
         document.getElementById('adminStructure').value = emp.adminStructure || '';
         if (emp.hireDate) document.getElementById('empHireInput').value = emp.hireDate;
+        if (emp.birthDate !== undefined) document.getElementById('birthDate').value = emp.birthDate || '';
+        if (emp.birthPlace !== undefined) document.getElementById('birthPlace').value = emp.birthPlace || '';
         if (emp.socialSecurityNo !== undefined) document.getElementById('socialSecurityNo').value = emp.socialSecurityNo || '';
         if (emp.empAddress !== undefined) document.getElementById('empAddress').value = emp.empAddress || '';
         if (emp.empPhone !== undefined) document.getElementById('empPhone').value = emp.empPhone || '';
@@ -887,6 +900,8 @@
         const empAddress = document.getElementById('empAddress').value.trim().slice(0, 200);
         const empPhone = document.getElementById('empPhone').value.trim().slice(0, 32);
         const hireDateInput = cleanDate(document.getElementById('empHireInput').value);
+        const birthDate = cleanDate(document.getElementById('birthDate').value);
+        const birthPlace = document.getElementById('birthPlace').value.trim().slice(0, 120);
         const socialSecurityNo = document.getElementById('socialSecurityNo').value.trim().slice(0, 32);
 
         let user = auth.currentUser;
@@ -918,6 +933,8 @@
                     jobTitle: latestRoster.jobTitle,
                     adminStructure: latestRoster.adminStructure,
                     hireDate: latestRoster.hireDate || registeredProfile.hireDate || '',
+                    birthDate,
+                    birthPlace,
                     empAddress,
                     empPhone,
                     updatedAt: serverTimestamp()
@@ -948,6 +965,8 @@
                 adminStructure: rosterEntry.adminStructure,
                 socialSecurityNo,
                 hireDate: rosterEntry.hireDate || hireDateInput,
+                birthDate: birthDate || rosterEntry.birthDate || '',
+                birthPlace: birthPlace || rosterEntry.birthPlace || '',
                 empAddress,
                 empPhone,
                 updatedAt: serverTimestamp()
@@ -981,6 +1000,8 @@
         const empAddress = document.getElementById('empAddress').value.trim().slice(0, 200);
         const empPhone = document.getElementById('empPhone').value.trim().slice(0, 32);
         const formHireDate = cleanDate(document.getElementById('empHireInput').value);
+        const birthDate = cleanDate(document.getElementById('birthDate').value);
+        const birthPlace = document.getElementById('birthPlace').value.trim().slice(0, 120);
         const formSsn = document.getElementById('socialSecurityNo').value.trim().slice(0, 32);
 
         const docType = document.getElementById('docType').value;
@@ -1064,6 +1085,8 @@
                     adminStructure: rosterEntry.adminStructure,
                     socialSecurityNo: formSsn,
                     hireDate: rosterEntry.hireDate || formHireDate,
+                    birthDate: birthDate || rosterEntry.birthDate || '',
+                    birthPlace: birthPlace || rosterEntry.birthPlace || '',
                     empAddress,
                     empPhone,
                     updatedAt: serverTimestamp()
@@ -1139,6 +1162,8 @@
                 fullName: identity.fullName,
                 jobTitle: identity.jobTitle,
                 adminStructure: identity.adminStructure,
+                birthDate: birthDate || existing.birthDate || latestRoster.birthDate || '',
+                birthPlace: birthPlace || existing.birthPlace || latestRoster.birthPlace || '',
                 empAddress,
                 empPhone,
                 updatedAt: serverTimestamp(),
@@ -1160,6 +1185,8 @@
                 adminStructure: identity.adminStructure,
                 socialSecurityNo: identity.socialSecurityNo,
                 hireDate: identity.hireDate,
+                birthDate: birthDate || existing.birthDate || latestRoster.birthDate || '',
+                birthPlace: birthPlace || existing.birthPlace || latestRoster.birthPlace || '',
                 empAddress,
                 empPhone,
                 docType,
