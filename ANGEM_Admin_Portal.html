@@ -7,6 +7,16 @@
     <link rel="manifest" href="/admin-manifest.webmanifest">
     <link rel="icon" type="image/png" href="/angem-icon-192.png">
     <title>لوحة تحكم الإدارة والطباعة الرسمية - ANGEM تيسمسيلت</title>
+    <script>
+        window.__deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', function (e) {
+            e.preventDefault();
+            window.__deferredInstallPrompt = e;
+        });
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js').catch(function () {});
+        }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -2449,31 +2459,23 @@
     window.importRosterFile = importRosterFile;
     window.handleLogoFile = handleLogoFile;
     window.resetBrandingLogo = resetBrandingLogo;
-    let deferredInstallPrompt = null;
     if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
         document.getElementById('installDesktopBtn')?.classList.add('hidden');
     }
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        document.getElementById('installDesktopBtn')?.classList.remove('hidden');
-    });
     window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
+        window.__deferredInstallPrompt = null;
         document.getElementById('installDesktopBtn')?.classList.add('hidden');
-        showToast('تم تثبيت لوحة الإدارة على سطح المكتب بنجاح.', 'ok');
+        showToast('تم تثبيت لوحة الإدارة بنجاح.', 'ok');
     });
     async function installDesktopApp() {
-        if (deferredInstallPrompt) {
-            deferredInstallPrompt.prompt();
-            await deferredInstallPrompt.userChoice;
-            deferredInstallPrompt = null;
+        const promptEv = window.__deferredInstallPrompt;
+        if (promptEv) {
+            promptEv.prompt();
+            await promptEv.userChoice;
+            window.__deferredInstallPrompt = null;
             return;
         }
-        alert('لتثبيت لوحة الإدارة كبرنامج مكتبي على Windows:\n\n• في متصفح Chrome: اضغط قائمة (⋮) أعلى المتصفح ← حفظ ومشاركة (Cast, save, and share) ← تثبيت الصفحة كتطبيق (Install page as app).\n\n• في متصفح Edge: اضغط قائمة (⋯) أعلى المتصفح ← التطبيقات (Apps) ← تثبيت هذا الموقع كتطبيق.');
-    }
-    if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js').catch(() => {});
+        alert('للتثبيت المباشر:\n\n• على الهاتف (Chrome): اضغط قائمة النقاط الثلاث (⋮) أعلى المتصفح ← تثبيت التطبيق (Installer l\'application / Ajouter à l\'écran d\'accueil).\n\n• على الحاسوب (Chrome / Edge): اضغط قائمة (⋮) ← حفظ ومشاركة ← تثبيت الصفحة كتطبيق.');
     }
 
     window.installDesktopApp = installDesktopApp;
