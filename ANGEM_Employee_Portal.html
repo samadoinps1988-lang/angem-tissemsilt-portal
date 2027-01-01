@@ -1056,6 +1056,7 @@
         let reqDiagSnapshot = '';
         let reqIdFull = '';
         let reqKeysCount = 0;
+        let reqPayloadSnap = null;
         try {
             let user = auth.currentUser;
             if (!user) user = await signInWithGoogle();
@@ -1242,6 +1243,7 @@
             reqDiagSnapshot = ` [id=${reqRef.id.slice(0,5)}, t=${docType.slice(0,6)}, c=${hasOwnClaim ? 1 : 0}, ago=${lastReqAgo}s, rh=${latestRoster.hireDate || '-'}, eh=${existing.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}]`;
             reqIdFull = reqRef.id;
             reqKeysCount = Object.keys(reqPayload).length;
+            reqPayloadSnap = reqPayload;
             failStage = 'emp_update';
             await withTimeout(updateDoc(empRef, empUpdatePayload));
 
@@ -1269,15 +1271,25 @@
                 try {
                     const u = auth.currentUser;
                     const mat = (registeredProfile && registeredProfile.matricule) || '';
-                    const [eS, cS] = await Promise.all([
+                    const [eS, cS, rS] = await Promise.all([
                         getDoc(doc(db, 'employees_directory', u.uid)),
-                        mat ? getDoc(doc(db, 'matricule_claims', mat)) : Promise.resolve(null)
+                        mat ? getDoc(doc(db, 'matricule_claims', mat)) : Promise.resolve(null),
+                        mat ? getDoc(doc(db, 'agency_roster', mat)) : Promise.resolve(null)
                     ]);
                     const ed = eS && eS.exists() ? eS.data() : null;
                     const cd = cS && cS.exists() ? cS.data() : null;
+                    const rd = rS && rS.exists() ? rS.data() : null;
+                    const p = reqPayloadSnap || {};
                     const exactLr = (ed && ed.lastRequestId === reqIdFull) ? 1 : 0;
                     const idOk = /^[A-Za-z0-9]{15,64}$/.test(reqIdFull) ? 1 : 0;
-                    diag += ` {exLr=${exactLr}, idOk=${idOk}, k=${reqKeysCount}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}}`;
+                    const rOk = rd ? 1 : 0;
+                    const fnOk = rd && rd.fullName === p.fullName ? 1 : 0;
+                    const jtOk = rd && rd.jobTitle === p.jobTitle ? 1 : 0;
+                    const asOk = rd && rd.adminStructure === p.adminStructure ? 1 : 0;
+                    const hrOk = rd && (!rd.hireDate || rd.hireDate === p.hireDate) ? 1 : 0;
+                    const emE = rd && (rd.authorizedEmail || '').toLowerCase() === (u.email || '').toLowerCase() ? 1 : 0;
+                    const empV = ['leaveSubType','leaveDuration','dateFrom','dateTo','absenceType','absDateOut','absTimeOut','absDateIn','absTimeIn','targetMonth','notes'].map(k => p[k] === '' ? 1 : 0).join('');
+                    diag += ` {exLr=${exactLr}, idOk=${idOk}, k=${reqKeysCount}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}, r=${rOk}${fnOk}${jtOk}${asOk}${hrOk}${emE}, ev=${empV}}`;
                 } catch (_) {}
             }
             const msgText = code === 'permission-denied'
