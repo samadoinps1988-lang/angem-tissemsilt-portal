@@ -1068,7 +1068,12 @@
             ]);
 
             const empRef = doc(db, 'employees_directory', user.uid);
-            let empSnap = await withTimeout(getDoc(empRef));
+            const knownMat = registeredProfile && registeredProfile.matricule ? registeredProfile.matricule : '';
+            const [empSnap, preRosterSnap, preClaimSnap] = await Promise.all([
+                withTimeout(getDoc(empRef)),
+                knownMat ? withTimeout(getDoc(doc(db, 'agency_roster', knownMat))).catch(() => null) : Promise.resolve(null),
+                knownMat ? withTimeout(getDoc(doc(db, 'matricule_claims', knownMat))).catch((e) => e) : Promise.resolve(null)
+            ]);
             let existing = empSnap.exists() ? empSnap.data() : null;
 
             if (!existing) {
@@ -1116,10 +1121,14 @@
             registeredProfile = existing;
             let latestRoster = rosterEntry || null;
             if (!latestRoster || latestRoster.matricule !== existing.matricule) {
-                try {
-                    const rSnap = await withTimeout(getDoc(doc(db, 'agency_roster', existing.matricule)));
-                    if (rSnap.exists()) latestRoster = rSnap.data();
-                } catch (_) {}
+                if (preRosterSnap && preRosterSnap.exists && preRosterSnap.exists() && knownMat === existing.matricule) {
+                    latestRoster = preRosterSnap.data();
+                } else {
+                    try {
+                        const rSnap = await withTimeout(getDoc(doc(db, 'agency_roster', existing.matricule)));
+                        if (rSnap.exists()) latestRoster = rSnap.data();
+                    } catch (_) {}
+                }
             }
             if (!latestRoster) {
                 setSubmitStatus('تم إيقاف تفعيل هذا الرقم الوظيفي أو تغيير البريد المعتمد في القائمة الرسمية.', 'msg-err');
@@ -1138,14 +1147,23 @@
 
             const claimRef = doc(db, 'matricule_claims', existing.matricule);
             let hasOwnClaim = false;
-            try {
-                const cSnap = await withTimeout(getDoc(claimRef));
-                hasOwnClaim = cSnap.exists() && cSnap.data().ownerId === user.uid;
-            } catch (claimReadErr) {
-                if (claimReadErr && claimReadErr.code === 'permission-denied') {
+            if (preClaimSnap && knownMat === existing.matricule) {
+                if (preClaimSnap.code === 'permission-denied') {
                     setSubmitStatus('الرقم الوظيفي مرتبط بحساب Google آخر. يُرجى مراجعة الإدارة لاستخدام «فك القفل».', 'msg-err');
                     showToast('الرقم الوظيفي مرتبط بحساب Google آخر. يُرجى مراجعة الإدارة.', 'err');
                     return;
+                }
+                hasOwnClaim = Boolean(preClaimSnap.exists && preClaimSnap.exists() && preClaimSnap.data().ownerId === user.uid);
+            } else {
+                try {
+                    const cSnap = await withTimeout(getDoc(claimRef));
+                    hasOwnClaim = cSnap.exists() && cSnap.data().ownerId === user.uid;
+                } catch (claimReadErr) {
+                    if (claimReadErr && claimReadErr.code === 'permission-denied') {
+                        setSubmitStatus('الرقم الوظيفي مرتبط بحساب Google آخر. يُرجى مراجعة الإدارة لاستخدام «فك القفل».', 'msg-err');
+                        showToast('الرقم الوظيفي مرتبط بحساب Google آخر. يُرجى مراجعة الإدارة.', 'err');
+                        return;
+                    }
                 }
             }
             if (!hasOwnClaim) {
