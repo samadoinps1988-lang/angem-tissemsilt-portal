@@ -562,14 +562,15 @@
                 <div class="settings-grid">
                     <div>
                         <label style="display:block; font-size:13px; font-weight:700; margin-bottom:5px;">صفة الموقع على الوثائق الرسمية</label>
-                        <input type="text" id="settingDirectorTitle" maxlength="150" placeholder="مدير الوكالة الولائية تيسمسيلت">
+                        <input type="text" id="settingDirectorTitle" maxlength="150" placeholder="مدير الوكالة الولائية تيسمسيلت" oninput="scheduleSettingsAutoSave()">
 
                         <label style="display:block; font-size:13px; font-weight:700; margin:14px 0 5px;">اسم ولقب المسؤول الموقع</label>
-                        <input type="text" id="settingDirectorName" maxlength="120" placeholder="اسم المدير">
+                        <input type="text" id="settingDirectorName" maxlength="120" placeholder="اسم المدير" oninput="scheduleSettingsAutoSave()">
 
-                        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap;">
-                            <button type="button" id="saveSettingsBtn" class="btn btn-primary" onclick="saveBrandingSettings()">💾 حفظ الإعدادات</button>
+                        <div style="display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; align-items:center;">
+                            <button type="button" id="saveSettingsBtn" class="btn btn-primary" onclick="saveBrandingSettings(false)">💾 حفظ الإعدادات</button>
                             <button type="button" class="btn btn-outline" onclick="resetBrandingLogo()">استعادة الشعار الافتراضي</button>
+                            <span id="settingsAutoSaveStatus" style="font-size:12px; font-weight:700; color:#15803d;"></span>
                         </div>
                     </div>
                     <div class="logo-preview">
@@ -2407,7 +2408,7 @@
                 }
                 pendingLogoDataUrl = dataUrl;
                 updateSettingsLogoPreview(dataUrl);
-                showToast('تم تجهيز الشعار؛ اضغط «حفظ الإعدادات» لاعتماده.', 'ok');
+                saveBrandingSettings(true);
             };
             img.src = reader.result;
         };
@@ -2417,10 +2418,20 @@
     function resetBrandingLogo() {
         pendingLogoDataUrl = '';
         updateSettingsLogoPreview('');
-        showToast('تم اختيار الشعار الافتراضي؛ اضغط «حفظ الإعدادات» للتأكيد.', 'ok');
+        saveBrandingSettings(true);
     }
 
-    async function saveBrandingSettings() {
+    let settingsAutoSaveTimer = null;
+    function scheduleSettingsAutoSave() {
+        const stEl = document.getElementById('settingsAutoSaveStatus');
+        if (stEl) { stEl.style.color = '#b45309'; stEl.textContent = 'جاري الحفظ تلقائياً...'; }
+        if (settingsAutoSaveTimer) clearTimeout(settingsAutoSaveTimer);
+        settingsAutoSaveTimer = setTimeout(() => { saveBrandingSettings(true); }, 700);
+    }
+
+    async function saveBrandingSettings(isAuto = false) {
+        if (settingsAutoSaveTimer) { clearTimeout(settingsAutoSaveTimer); settingsAutoSaveTimer = null; }
+        const stEl = document.getElementById('settingsAutoSaveStatus');
         const directorTitle = document.getElementById('settingDirectorTitle').value.trim().slice(0, 150) || 'مدير الوكالة الولائية تيسمسيلت';
         const directorName = document.getElementById('settingDirectorName').value.trim().slice(0, 120);
         const logoDataUrl = pendingLogoDataUrl || '';
@@ -2437,9 +2448,11 @@
             });
             await batch.commit();
             branding = { logoDataUrl, directorTitle, directorName };
-            showToast('تم حفظ إعدادات الوكالة والشعار والتوقيع بنجاح.', 'ok');
+            if (stEl) { stEl.style.color = '#15803d'; stEl.textContent = '✓ تم الحفظ تلقائياً'; }
+            if (!isAuto) showToast('تم حفظ إعدادات الوكالة والشعار والتوقيع بنجاح.', 'ok');
         } catch (err) {
             handleFirestoreError(err, OperationType.WRITE, 'settings/branding');
+            if (stEl) { stEl.style.color = '#b91c1c'; stEl.textContent = 'تعذر الحفظ التلقائي'; }
             showToast('تعذر حفظ الإعدادات.', 'err');
         }
     }
@@ -2555,6 +2568,7 @@
     }
 
     window.installDesktopApp = installDesktopApp;
+    window.scheduleSettingsAutoSave = scheduleSettingsAutoSave;
     window.saveBrandingSettings = saveBrandingSettings;
 </script>
 </body>
