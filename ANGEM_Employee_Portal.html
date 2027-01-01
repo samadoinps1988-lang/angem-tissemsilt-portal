@@ -1238,10 +1238,11 @@
                 ? Math.round((Date.now() - existing.lastRequestAt.toMillis()) / 1000)
                 : 'none';
             reqDiagSnapshot = ` [t=${docType.slice(0,6)}, c=${hasOwnClaim ? 1 : 0}, ago=${lastReqAgo}s, rh=${latestRoster.hireDate || '-'}, eh=${existing.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}]`;
-            const batch = writeBatch(db);
-            batch.update(empRef, empUpdatePayload);
-            batch.set(reqRef, reqPayload);
-            await withTimeout(batch.commit());
+            failStage = 'emp_update';
+            await withTimeout(updateDoc(empRef, empUpdatePayload));
+
+            failStage = 'req_create';
+            await withTimeout(setDoc(reqRef, reqPayload));
 
             registeredProfile = Object.assign({}, existing, identity, {
                 birthDate: empUpdatePayload.birthDate,
