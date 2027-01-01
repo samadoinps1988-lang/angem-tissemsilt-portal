@@ -316,24 +316,18 @@ service cloud.firestore {
         );
     }
 
-    function isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath) {
-      let r = get(rosterPath).data;
+    function isValidRequestLinks(requestId, data, empPath) {
       let emp = get(empPath).data;
-      return r.get('authorizedEmail', '') != ''
-        && r.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower()
-        && data.fullName == r.fullName
-        && data.jobTitle == r.jobTitle
-        && data.adminStructure == r.adminStructure
-        && (r.get('hireDate', '') == '' || data.get('hireDate', '') == r.get('hireDate', ''))
-        && emp.matricule == data.matricule
-        && emp.get('lastRequestId', '') == requestId
-        && get(claimPath).data.ownerId == request.auth.uid;
+      return emp.matricule == data.matricule
+        && emp.fullName == data.fullName
+        && emp.jobTitle == data.jobTitle
+        && emp.adminStructure == data.adminStructure
+        && emp.get('hireDate', '') == data.get('hireDate', '')
+        && emp.get('lastRequestId', '') == requestId;
     }
 
     function isValidRequestCreate(requestId, data) {
-      let rosterPath = /databases/$(database)/documents/agency_roster/$(data.matricule);
       let empPath = /databases/$(database)/documents/employees_directory/$(request.auth.uid);
-      let claimPath = /databases/$(database)/documents/matricule_claims/$(data.matricule);
       return isVerifiedUser()
         && requestId.matches('^[A-Za-z0-9]{15,64}$')
         && isValidHrRequest(data)
@@ -344,7 +338,7 @@ service cloud.firestore {
         && !('archived' in data)
         && !('archivedAt' in data)
         && data.createdAt == request.time
-        && isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath);
+        && isValidRequestLinks(requestId, data, empPath);
     }
 
     match /settings/{docId} {
