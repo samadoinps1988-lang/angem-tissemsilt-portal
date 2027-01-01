@@ -199,7 +199,7 @@ service cloud.firestore {
           'docType', 'certPurpose', 'leaveSubType', 'leaveDuration',
           'dateFrom', 'dateTo', 'absenceType', 'absDateOut', 'absTimeOut',
           'absDateIn', 'absTimeIn', 'targetMonth', 'notes', 'status',
-          'adminReply', 'refNumber', 'createdAt'
+          'adminReply', 'refNumber', 'archived', 'archivedAt', 'createdAt'
         ])
         && data.ownerId is string && data.ownerId.size() > 0 && data.ownerId.size() <= 128
         && data.matricule is string && data.matricule.matches('^[A-Za-z0-9_-]{1,32}$')
@@ -229,6 +229,8 @@ service cloud.firestore {
         && isOptionalString(data, 'notes', 2000)
         && isOptionalString(data, 'adminReply', 2000)
         && isOptionalString(data, 'refNumber', 80)
+        && (!('archived' in data) || data.archived is bool)
+        && (!('archivedAt' in data) || data.archivedAt is timestamp || data.archivedAt == null)
         && isCleanDocTypeFields(data);
     }
 
@@ -313,6 +315,8 @@ service cloud.firestore {
         && data.status == 'قيد المعالجة'
         && !('adminReply' in data)
         && !('refNumber' in data)
+        && !('archived' in data)
+        && !('archivedAt' in data)
         && data.createdAt == request.time
         && isAllowedByRoster(data.matricule)
         && matchesRosterFields(data)
@@ -405,7 +409,7 @@ service cloud.firestore {
       allow create: if isValidRequestCreate(requestId, request.resource.data);
       allow update: if isAdmin()
         && isValidHrRequest(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refNumber', 'adminReply']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refNumber', 'adminReply', 'archived', 'archivedAt']);
       allow delete: if isAdmin()
         || (resource != null && isOwner(resource.data.get('ownerId', '')) && resource.data.get('status', '') == 'قيد المعالجة');
     }

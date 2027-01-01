@@ -280,6 +280,7 @@
     </div>
     <nav id="tabsBar" class="tabs-bar hidden" aria-label="أقسام الإدارة">
         <button type="button" class="tab-btn active" data-tab="requests" onclick="switchTab('requests')">إدارة الطلبات</button>
+        <button type="button" class="tab-btn" data-tab="archive" onclick="switchTab('archive')">الأرشيف <span id="archiveCountBadge" class="badge badge-neutral" style="margin-right:4px;">0</span></button>
         <button type="button" class="tab-btn" data-tab="employees" onclick="switchTab('employees')">سجل الموظفين والقائمة الرسمية</button>
         <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">إعدادات الوكالة والشعار</button>
     </nav>
@@ -324,12 +325,51 @@
                         <option value="الراتب">كشوف واستفسارات الراتب</option>
                         <option value="ATS">شهادات الأجر (ATS)</option>
                     </select>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="archiveCompletedRequests()">📦 أرشفة الطلبات المكتملة</button>
                 </div>
                 <div id="requestsList" class="req-list">
                     <div style="text-align:center; padding:24px; color:var(--text-muted);">جاري تحميل الطلبات...</div>
                 </div>
                 <div id="loadMoreWrap" class="load-more-wrap hidden">
                     <button type="button" class="btn btn-outline" onclick="loadMoreRequests()">تحميل المزيد من الطلبات (+50)</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 1B: Archive -->
+        <section id="tab-archive" class="hidden">
+            <div class="card">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+                    <div>
+                        <h2 style="margin:0; font-size:16.5px; color:var(--primary);">أرشيف الطلبات المعالجة</h2>
+                        <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">الطلبات المؤرشفة محفوظة للرجوع إليها أو إعادة طباعتها أو استرجاعها لقائمة الطلبات النشطة في أي وقت.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="exportArchiveCsv()">📥 تصدير الأرشيف (CSV)</button>
+                </div>
+                <div class="filters">
+                    <input type="search" id="archiveSearch" placeholder="بحث في الأرشيف بالاسم، الرقم الوظيفي، الهيكل أو المرجع..." oninput="renderArchive()">
+                    <select id="archiveStatusFilter" onchange="renderArchive()">
+                        <option value="all">كل الحالات</option>
+                        <option value="قيد المعالجة">قيد المعالجة</option>
+                        <option value="تمت الطباعة والجاهزية">تمت الطباعة والجاهزية</option>
+                        <option value="تمت المعالجة والرد">تمت المعالجة والرد</option>
+                        <option value="مرفوض">مرفوض</option>
+                    </select>
+                    <select id="archiveTypeFilter" onchange="renderArchive()">
+                        <option value="all">كل أنواع الوثائق</option>
+                        <option value="شهادة عمل">شهادات العمل</option>
+                        <option value="عطلة">طلبات وسندات العطل</option>
+                        <option value="رخصة غياب">رخص الغياب</option>
+                        <option value="DRT">استئناف العمل (DRT)</option>
+                        <option value="الراتب">كشوف واستفسارات الراتب</option>
+                        <option value="ATS">شهادات الأجر (ATS)</option>
+                    </select>
+                </div>
+                <div id="archiveList" class="req-list">
+                    <div style="text-align:center; padding:24px; color:var(--text-muted);">لا توجد طلبات في الأرشيف حالياً.</div>
+                </div>
+                <div id="loadMoreArchiveWrap" class="load-more-wrap hidden">
+                    <button type="button" class="btn btn-outline" onclick="loadMoreRequests()">تحميل المزيد من الأرشيف (+50)</button>
                 </div>
             </div>
         </section>
@@ -741,6 +781,7 @@
     function switchTab(name) {
         document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === name));
         document.getElementById('tab-requests').classList.toggle('hidden', name !== 'requests');
+        document.getElementById('tab-archive').classList.toggle('hidden', name !== 'archive');
         document.getElementById('tab-employees').classList.toggle('hidden', name !== 'employees');
         document.getElementById('tab-settings').classList.toggle('hidden', name !== 'settings');
     }
@@ -766,16 +807,22 @@
     }
 
     function renderKPIs() {
-        const total = allRequests.length;
-        const pending = allRequests.filter(r => r.status === 'قيد المعالجة').length;
-        const printed = allRequests.filter(r => r.status === 'تمت الطباعة والجاهزية').length;
-        const closed = allRequests.filter(r => r.status === 'تمت المعالجة والرد' || r.status === 'مرفوض').length;
+        const activeReqs = allRequests.filter(r => !r.archived);
+        const archivedCount = allRequests.filter(r => r.archived === true).length;
+        const total = activeReqs.length;
+        const pending = activeReqs.filter(r => r.status === 'قيد المعالجة').length;
+        const printed = activeReqs.filter(r => r.status === 'تمت الطباعة والجاهزية').length;
+        const closed = activeReqs.filter(r => r.status === 'تمت المعالجة والرد' || r.status === 'مرفوض').length;
+
+        const badge = document.getElementById('archiveCountBadge');
+        if (badge) badge.textContent = String(archivedCount);
 
         document.getElementById('kpiGrid').innerHTML = `
-            <div class="kpi-card"><div class="kpi-label">الطلبات المعروضة</div><div class="kpi-value">${total}</div></div>
+            <div class="kpi-card"><div class="kpi-label">الطلبات النشطة</div><div class="kpi-value">${total}</div></div>
             <div class="kpi-card warn"><div class="kpi-label">قيد المعالجة</div><div class="kpi-value">${pending}</div></div>
             <div class="kpi-card ok"><div class="kpi-label">تمت الطباعة والجاهزية</div><div class="kpi-value">${printed}</div></div>
             <div class="kpi-card danger"><div class="kpi-label">تمت المعالجة والرد / مرفوض</div><div class="kpi-value">${closed}</div></div>
+            <div class="kpi-card"><div class="kpi-label">في الأرشيف</div><div class="kpi-value">${archivedCount}</div></div>
         `;
     }
 
@@ -788,7 +835,9 @@
                 snap.forEach(docSnap => rows.push(Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' }))));
                 allRequests = rows;
                 document.getElementById('loadMoreWrap').classList.toggle('hidden', rows.length < reqLimit);
+                document.getElementById('loadMoreArchiveWrap').classList.toggle('hidden', rows.length < reqLimit);
                 renderRequests();
+                renderArchive();
             },
             (err) => { handleFirestoreError(err, OperationType.LIST, 'hr_requests'); showToast('تعذر تحميل الطلبات.', 'err'); }
         );
@@ -826,6 +875,7 @@
                 document.getElementById('loadMoreRosterWrap').classList.toggle('hidden', rows.length < rosterLimit);
                 renderRoster();
                 renderRequests();
+                renderArchive();
             },
             (err) => handleFirestoreError(err, OperationType.LIST, 'agency_roster')
         );
@@ -851,6 +901,36 @@
     function loadMoreRoster() { rosterLimit += 200; subscribeRoster(); }
     function loadMoreClaims() { claimsLimit += 200; subscribeClaims(); }
 
+    function buildRequestDetails(r) {
+        const details = [];
+        details.push(`<div><span class="lbl">الرقم الوظيفي:</span>${escapeHtml(r.matricule)}</div>`);
+        details.push(`<div><span class="lbl">المنصب:</span>${escapeHtml(r.jobTitle)}</div>`);
+        details.push(`<div><span class="lbl">الهيكل:</span>${escapeHtml(r.adminStructure)}</div>`);
+        details.push(`<div><span class="lbl">تاريخ الطلب:</span>${escapeHtml(formatDateAr(r.createdAt))}</div>`);
+        if (r.archived && r.archivedAt) details.push(`<div><span class="lbl">تاريخ الأرشفة:</span>${escapeHtml(formatDateAr(r.archivedAt))}</div>`);
+        if (r.hireDate) details.push(`<div><span class="lbl">تاريخ التوظيف:</span>${escapeHtml(formatDateAr(r.hireDate))}</div>`);
+        if (r.empPhone) details.push(`<div><span class="lbl">الهاتف:</span>${escapeHtml(r.empPhone)}</div>`);
+        if (r.empAddress) details.push(`<div><span class="lbl">العنوان:</span>${escapeHtml(r.empAddress)}</div>`);
+        if (r.docType && r.docType.includes('شهادة عمل') && r.certPurpose) details.push(`<div><span class="lbl">الغرض:</span>${escapeHtml(r.certPurpose)}</div>`);
+        if (r.docType && r.docType.includes('عطلة')) {
+            details.push(`<div><span class="lbl">نوع العطلة:</span>${escapeHtml(r.leaveSubType || 'سنوية')}</div>`);
+            if (r.leaveDuration) details.push(`<div><span class="lbl">المدة:</span>${escapeHtml(r.leaveDuration)}</div>`);
+            if (r.dateFrom) details.push(`<div><span class="lbl">الخروج:</span>${escapeHtml(formatDateAr(r.dateFrom))}</div>`);
+            if (r.dateTo) details.push(`<div><span class="lbl">الاستئناف:</span>${escapeHtml(formatDateAr(r.dateTo))}</div>`);
+        }
+        if (r.docType && r.docType.includes('رخصة غياب')) {
+            details.push(`<div><span class="lbl">طبيعة الغياب:</span>${escapeHtml(r.absenceType)}</div>`);
+            if (r.absDateOut) details.push(`<div><span class="lbl">الخروج:</span>${escapeHtml(formatDateAr(r.absDateOut))} ${escapeHtml(r.absTimeOut || '')}</div>`);
+            if (r.absDateIn) details.push(`<div><span class="lbl">الدخول:</span>${escapeHtml(formatDateAr(r.absDateIn))} ${escapeHtml(r.absTimeIn || '')}</div>`);
+        }
+        if (r.docType && r.docType.includes('DRT') && r.dateFrom) details.push(`<div><span class="lbl">تاريخ الاستئناف:</span>${escapeHtml(formatDateAr(r.dateFrom))}</div>`);
+        if (r.targetMonth) details.push(`<div><span class="lbl">الشهر/السنة:</span>${escapeHtml(r.targetMonth)}</div>`);
+        if (r.notes) details.push(`<div style="grid-column:1 / -1;"><span class="lbl">ملاحظة الموظف:</span>${escapeHtml(r.notes)}</div>`);
+        if (r.archived && r.refNumber) details.push(`<div><span class="lbl">رقم الصادر:</span>${escapeHtml(r.refNumber)}</div>`);
+        if (r.archived && r.adminReply) details.push(`<div style="grid-column:1 / -1;"><span class="lbl">رد الإدارة:</span>${escapeHtml(r.adminReply)}</div>`);
+        return details;
+    }
+
     function renderRequests() {
         renderKPIs();
         const q = (document.getElementById('reqSearch').value || '').trim().toLowerCase();
@@ -858,6 +938,7 @@
         const tpF = document.getElementById('typeFilter').value;
 
         const filtered = allRequests.filter(r => {
+            if (r.archived) return false;
             const matchSt = stF === 'all' || r.status === stF;
             const matchTp = tpF === 'all' || String(r.docType || '').includes(tpF);
             const matchQ = !q || [r.fullName, r.matricule, r.adminStructure, r.refNumber, r.docType]
@@ -867,7 +948,7 @@
 
         const box = document.getElementById('requestsList');
         if (!filtered.length) {
-            box.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">لا توجد طلبات مطابقة للبحث.</div>`;
+            box.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">لا توجد طلبات نشطة مطابقة للبحث.</div>`;
             return;
         }
 
@@ -879,29 +960,7 @@
             else if (st === 'مرفوض') { cardCls = 'rejected'; badgeCls = 'badge-rejected'; }
 
             const matchInfo = getRosterMatchInfo(r);
-            const details = [];
-            details.push(`<div><span class="lbl">الرقم الوظيفي:</span>${escapeHtml(r.matricule)}</div>`);
-            details.push(`<div><span class="lbl">المنصب:</span>${escapeHtml(r.jobTitle)}</div>`);
-            details.push(`<div><span class="lbl">الهيكل:</span>${escapeHtml(r.adminStructure)}</div>`);
-            details.push(`<div><span class="lbl">تاريخ الطلب:</span>${escapeHtml(formatDateAr(r.createdAt))}</div>`);
-            if (r.hireDate) details.push(`<div><span class="lbl">تاريخ التوظيف:</span>${escapeHtml(formatDateAr(r.hireDate))}</div>`);
-            if (r.empPhone) details.push(`<div><span class="lbl">الهاتف:</span>${escapeHtml(r.empPhone)}</div>`);
-            if (r.empAddress) details.push(`<div><span class="lbl">العنوان:</span>${escapeHtml(r.empAddress)}</div>`);
-            if (r.docType && r.docType.includes('شهادة عمل') && r.certPurpose) details.push(`<div><span class="lbl">الغرض:</span>${escapeHtml(r.certPurpose)}</div>`);
-            if (r.docType && r.docType.includes('عطلة')) {
-                details.push(`<div><span class="lbl">نوع العطلة:</span>${escapeHtml(r.leaveSubType || 'سنوية')}</div>`);
-                if (r.leaveDuration) details.push(`<div><span class="lbl">المدة:</span>${escapeHtml(r.leaveDuration)}</div>`);
-                if (r.dateFrom) details.push(`<div><span class="lbl">الخروج:</span>${escapeHtml(formatDateAr(r.dateFrom))}</div>`);
-                if (r.dateTo) details.push(`<div><span class="lbl">الاستئناف:</span>${escapeHtml(formatDateAr(r.dateTo))}</div>`);
-            }
-            if (r.docType && r.docType.includes('رخصة غياب')) {
-                details.push(`<div><span class="lbl">طبيعة الغياب:</span>${escapeHtml(r.absenceType)}</div>`);
-                if (r.absDateOut) details.push(`<div><span class="lbl">الخروج:</span>${escapeHtml(formatDateAr(r.absDateOut))} ${escapeHtml(r.absTimeOut || '')}</div>`);
-                if (r.absDateIn) details.push(`<div><span class="lbl">الدخول:</span>${escapeHtml(formatDateAr(r.absDateIn))} ${escapeHtml(r.absTimeIn || '')}</div>`);
-            }
-            if (r.docType && r.docType.includes('DRT') && r.dateFrom) details.push(`<div><span class="lbl">تاريخ الاستئناف:</span>${escapeHtml(formatDateAr(r.dateFrom))}</div>`);
-            if (r.targetMonth) details.push(`<div><span class="lbl">الشهر/السنة:</span>${escapeHtml(r.targetMonth)}</div>`);
-            if (r.notes) details.push(`<div style="grid-column:1 / -1;"><span class="lbl">ملاحظة الموظف:</span>${escapeHtml(r.notes)}</div>`);
+            const details = buildRequestDetails(r);
 
             return `
                 <article class="req-card ${cardCls}" data-req-id="${escapeHtml(r.id)}">
@@ -928,6 +987,57 @@
                         <button type="button" class="btn btn-success" data-action="status-printed">✅ تمت الطباعة والجاهزية</button>
                         <button type="button" class="btn btn-info" data-action="status-replied">💬 تمت المعالجة والرد</button>
                         <button type="button" class="btn btn-warn" data-action="status-rejected">❌ رفض</button>
+                        <button type="button" class="btn btn-outline" data-action="archive">📦 أرشفة</button>
+                        <button type="button" class="btn btn-danger" data-action="delete">🗑️ حذف</button>
+                    </div>
+                </article>`;
+        }).join('');
+    }
+
+    function renderArchive() {
+        const q = (document.getElementById('archiveSearch')?.value || '').trim().toLowerCase();
+        const stF = document.getElementById('archiveStatusFilter')?.value || 'all';
+        const tpF = document.getElementById('archiveTypeFilter')?.value || 'all';
+
+        const filtered = allRequests.filter(r => {
+            if (!r.archived) return false;
+            const matchSt = stF === 'all' || r.status === stF;
+            const matchTp = tpF === 'all' || String(r.docType || '').includes(tpF);
+            const matchQ = !q || [r.fullName, r.matricule, r.adminStructure, r.refNumber, r.docType]
+                .some(v => String(v || '').toLowerCase().includes(q));
+            return matchSt && matchTp && matchQ;
+        }).sort((a, b) => (toDateObj(b.archivedAt || b.createdAt)?.getTime() || 0) - (toDateObj(a.archivedAt || a.createdAt)?.getTime() || 0));
+
+        const box = document.getElementById('archiveList');
+        if (!box) return;
+        if (!filtered.length) {
+            box.innerHTML = `<div style="text-align:center; padding:28px; color:var(--text-muted);">لا توجد طلبات في الأرشيف مطابقة للبحث.</div>`;
+            return;
+        }
+
+        box.innerHTML = filtered.map(r => {
+            const st = r.status || 'قيد المعالجة';
+            let cardCls = '', badgeCls = 'badge-pending';
+            if (st === 'تمت الطباعة والجاهزية') { cardCls = 'done'; badgeCls = 'badge-done'; }
+            else if (st === 'تمت المعالجة والرد') { cardCls = 'replied'; badgeCls = 'badge-replied'; }
+            else if (st === 'مرفوض') { cardCls = 'rejected'; badgeCls = 'badge-rejected'; }
+
+            const matchInfo = getRosterMatchInfo(r);
+            const details = buildRequestDetails(r);
+
+            return `
+                <article class="req-card ${cardCls}" data-req-id="${escapeHtml(r.id)}">
+                    <div class="req-head">
+                        <div>
+                            <div class="req-title">${escapeHtml(r.fullName)} — ${escapeHtml(r.docType)}</div>
+                            <div class="req-sub">الرقم الوظيفي: ${escapeHtml(r.matricule)} • ${escapeHtml(r.adminStructure)} &nbsp; ${matchInfo.html}</div>
+                        </div>
+                        <span class="badge ${badgeCls}">${escapeHtml(st)}</span>
+                    </div>
+                    <div class="meta-grid">${details.join('')}</div>
+                    <div class="action-row">
+                        <button type="button" class="btn btn-primary" data-action="print">🖨️ معاينة وطباعة الوثيقة</button>
+                        <button type="button" class="btn btn-outline" data-action="unarchive">↩️ استرجاع من الأرشيف</button>
                         <button type="button" class="btn btn-danger" data-action="delete">🗑️ حذف</button>
                     </div>
                 </article>`;
@@ -950,8 +1060,87 @@
         else if (action === 'status-printed') updateRequestStatus(id, 'تمت الطباعة والجاهزية', refVal, replyVal);
         else if (action === 'status-replied') updateRequestStatus(id, 'تمت المعالجة والرد', refVal, replyVal);
         else if (action === 'status-rejected') updateRequestStatus(id, 'مرفوض', refVal, replyVal);
+        else if (action === 'archive') archiveRequest(id, true, refVal, replyVal);
         else if (action === 'delete') deleteRequest(id);
     });
+
+    document.getElementById('archiveList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const card = btn.closest('article[data-req-id]');
+        if (!card) return;
+        const id = card.dataset.reqId;
+        if (!REQ_ID_RE.test(String(id || ''))) return;
+        const action = btn.dataset.action;
+
+        if (action === 'print') openPrintModal(id);
+        else if (action === 'unarchive') archiveRequest(id, false);
+        else if (action === 'delete') deleteRequest(id);
+    });
+
+    async function archiveRequest(id, archiveFlag, refNumber, adminReply) {
+        if (!REQ_ID_RE.test(String(id || ''))) return;
+        try {
+            const payload = archiveFlag
+                ? { archived: true, archivedAt: serverTimestamp() }
+                : { archived: false, archivedAt: null };
+            if (refNumber !== undefined) payload.refNumber = refNumber;
+            if (adminReply !== undefined) payload.adminReply = adminReply;
+            await updateDoc(doc(db, 'hr_requests', id), payload);
+            showToast(archiveFlag ? 'تم نقل الطلب إلى الأرشيف.' : 'تم استرجاع الطلب إلى القائمة النشطة.', 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.UPDATE, 'hr_requests/' + id);
+            showToast('تعذر تحديث حالة الأرشفة.', 'err');
+        }
+    }
+
+    async function archiveCompletedRequests() {
+        const completed = allRequests.filter(r => !r.archived && r.status && r.status !== 'قيد المعالجة');
+        if (!completed.length) {
+            showToast('لا توجد طلبات مكتملة أو مرفوضة للأرشفة حالياً.', 'warn');
+            return;
+        }
+        if (!confirm(`هل تريد نقل ${completed.length} طلب(اً) مكتمل/مرفوض إلى الأرشيف؟`)) return;
+        try {
+            for (let i = 0; i < completed.length; i += 400) {
+                const batch = writeBatch(db);
+                for (const r of completed.slice(i, i + 400)) {
+                    batch.update(doc(db, 'hr_requests', r.id), { archived: true, archivedAt: serverTimestamp() });
+                }
+                await batch.commit();
+            }
+            showToast(`تمت أرشفة ${completed.length} طلب(اً) بنجاح.`, 'ok');
+        } catch (err) {
+            handleFirestoreError(err, OperationType.WRITE, 'hr_requests');
+            showToast('تعذر أرشفة الطلبات المكتملة.', 'err');
+        }
+    }
+
+    function exportArchiveCsv() {
+        const archived = allRequests.filter(r => r.archived === true);
+        if (!archived.length) {
+            showToast('الأرشيف فارغ، لا توجد بيانات للتصدير.', 'warn');
+            return;
+        }
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const header = ['الرقم الوظيفي', 'الاسم واللقب', 'المنصب', 'الهيكل الإداري', 'نوع الوثيقة', 'الحالة', 'رقم الصادر', 'تاريخ الطلب', 'تاريخ الأرشفة', 'رد الإدارة'];
+        const rows = archived.map(r => [
+            r.matricule, r.fullName, r.jobTitle, r.adminStructure, r.docType,
+            r.status, r.refNumber || '', formatDateAr(r.createdAt),
+            r.archivedAt ? formatDateAr(r.archivedAt) : '', r.adminReply || ''
+        ].map(esc).join(','));
+        const csv = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `angem-archive-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`تم تصدير ${archived.length} سجل(اً) من الأرشيف.`, 'ok');
+    }
 
     async function updateRequestStatus(id, newStatus, refNumber, adminReply) {
         if (!REQ_ID_RE.test(String(id || ''))) return;
@@ -1992,6 +2181,9 @@
     window.handleAdminAuth = handleAdminAuth;
     window.switchTab = switchTab;
     window.renderRequests = renderRequests;
+    window.renderArchive = renderArchive;
+    window.archiveCompletedRequests = archiveCompletedRequests;
+    window.exportArchiveCsv = exportArchiveCsv;
     window.loadMoreRequests = loadMoreRequests;
     window.loadMoreEmployees = loadMoreEmployees;
     window.loadMoreRoster = loadMoreRoster;
