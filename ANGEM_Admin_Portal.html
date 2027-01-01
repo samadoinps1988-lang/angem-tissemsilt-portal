@@ -331,6 +331,7 @@
             </div>
         </div>
         <div class="top-actions">
+            <button type="button" id="notifPermBtn" class="btn btn-outline" onclick="enableAdminNotifications()">🔔 تفعيل الإشعارات</button>
             <button type="button" id="installDesktopBtn" class="btn btn-outline" onclick="installDesktopApp()">💻 تثبيت كبرنامج مكتبي</button>
             <a href="/" class="btn btn-outline">بوابة الموظف</a>
             <span id="adminUserEmail" style="font-size:12px; color:var(--text-muted); font-weight:700;"></span>
@@ -921,11 +922,103 @@
         `;
     }
 
+    function updateNotifBtnState() {
+        const btn = document.getElementById('notifPermBtn');
+        if (!btn) return;
+        if (!('Notification' in window)) {
+            btn.classList.add('hidden');
+            return;
+        }
+        if (Notification.permission === 'granted') {
+            btn.textContent = '🔔 الإشعارات مفعّلة';
+        } else if (Notification.permission === 'denied') {
+            btn.textContent = '🔕 الإشعارات محظورة';
+        } else {
+            btn.textContent = '🔔 تفعيل الإشعارات';
+        }
+    }
+
+    function playNewRequestChime() {
+        try {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            const ctx = new Ctx();
+            const now = ctx.currentTime;
+            [[880, 0, 0.14], [1174.66, 0.14, 0.22]].forEach(([freq, start, dur]) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, now + start);
+                gain.gain.setValueAtTime(0.001, now + start);
+                gain.gain.exponentialRampToValueAtTime(0.18, now + start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + start);
+                osc.stop(now + start + dur + 0.02);
+            });
+            setTimeout(() => { try { ctx.close(); } catch (_) {} }, 600);
+        } catch (_) {}
+    }
+
+    async function enableAdminNotifications() {
+        playNewRequestChime();
+        if (!('Notification' in window)) {
+            showToast('تم تفعيل التنبيه الصوتي داخل الصفحة.', 'ok');
+            return;
+        }
+        if (Notification.permission === 'granted') {
+            new Notification('تنبيهات الإدارة مفعّلة — ANGEM تيسمسيلت', {
+                body: 'سيصلك إشعار وصوت تنبيه فور إرسال أي طلب جديد من الموظفين.',
+                icon: '/angem-icon-192.png'
+            });
+            updateNotifBtnState();
+            return;
+        }
+        const perm = await Notification.requestPermission();
+        updateNotifBtnState();
+        if (perm === 'granted') {
+            showToast('تم تفعيل إشعارات سطح المكتب والتنبيه الصوتي بنجاح.', 'ok');
+            new Notification('تنبيهات الإدارة مفعّلة — ANGEM تيسمسيلت', {
+                body: 'سيصلك إشعار وصوت تنبيه فور إرسال أي طلب جديد من الموظفين.',
+                icon: '/angem-icon-192.png'
+            });
+        } else {
+            showToast('يرجى السماح بالإشعارات من إعدادات المتصفح لتلقي إشعارات سطح المكتب.', 'warn');
+        }
+    }
+
+    function notifyNewRequest(req) {
+        playNewRequestChime();
+        const who = req.fullName || req.matricule || 'موظف';
+        const what = req.docType || 'طلب جديد';
+        showToast(`🔔 طلب جديد من ${who} — ${what}`, 'ok');
+        if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+                const n = new Notification('طلب إداري جديد — ANGEM تيسمسيلت', {
+                    body: `${who} (${req.matricule || ''})\n${what}`,
+                    icon: '/angem-icon-192.png',
+                    tag: 'angem-req-' + (req.id || Date.now())
+                });
+                n.onclick = () => { try { window.focus(); n.close(); } catch (_) {} };
+            } catch (_) {}
+        }
+    }
+
     function subscribeRequests() {
         if (unsubRequests) { try { unsubRequests(); } catch (_) {} unsubRequests = null; }
+        let initialReqSnapshotDone = false;
         unsubRequests = onSnapshot(
             query(collection(db, 'hr_requests'), orderBy('createdAt', 'desc'), limit(reqLimit)),
             (snap) => {
+                if (initialReqSnapshotDone) {
+                    snap.docChanges().forEach((change) => {
+                        if (change.type === 'added') {
+                            notifyNewRequest(Object.assign({ id: change.doc.id }, change.doc.data({ serverTimestamps: 'estimate' })));
+                        }
+                    });
+                }
+                initialReqSnapshotDone = true;
                 const rows = [];
                 snap.forEach(docSnap => rows.push(Object.assign({ id: docSnap.id }, docSnap.data({ serverTimestamps: 'estimate' }))));
                 allRequests = rows;
@@ -2567,6 +2660,8 @@
         alert('للتثبيت المباشر:\n\n• على الهاتف (Chrome): اضغط قائمة النقاط الثلاث (⋮) أعلى المتصفح ← تثبيت التطبيق (Installer l\'application / Ajouter à l\'écran d\'accueil).\n\n• على الحاسوب (Chrome / Edge): اضغط قائمة (⋮) ← حفظ ومشاركة ← تثبيت الصفحة كتطبيق.');
     }
 
+    updateNotifBtnState();
+    window.enableAdminNotifications = enableAdminNotifications;
     window.installDesktopApp = installDesktopApp;
     window.scheduleSettingsAutoSave = scheduleSettingsAutoSave;
     window.saveBrandingSettings = saveBrandingSettings;
