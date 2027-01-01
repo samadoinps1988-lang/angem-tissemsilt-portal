@@ -250,7 +250,7 @@
         .ats-sal-head { font-weight: 700; font-size: 11px; color: #475569; text-align: center; margin-top: 6px; }
         .ats-svg-wrap { width: 100%; }
         svg.ats-svg-page { display: block; width: 100%; height: auto; background: #fff; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
-        svg.ats-svg-page text { font-family: Arial, Helvetica, sans-serif; font-size: 12px; fill: #000; }
+        svg.ats-svg-page text { font-family: 'Cairo', Arial, Helvetica, sans-serif; font-size: 14.5px; font-weight: 700; fill: #000; }
         .doc-edit-hint { text-align: center; font-size: 12px; color: #475569; margin-bottom: 10px; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
 
         .load-more-wrap { text-align: center; margin-top: 14px; }
@@ -1666,11 +1666,19 @@
             const gVal = (id) => (gEl(id)?.value || '').trim();
             const svgTxt = (gid, x, y, v, max, size) => {
                 if (!v) return;
+                const str = String(v);
+                const isAr = /[\u0600-\u06FF]/.test(str);
                 const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                t.setAttribute('x', x);
+                if (isAr && max) {
+                    t.setAttribute('x', x + max);
+                    t.setAttribute('direction', 'rtl');
+                    t.setAttribute('text-anchor', 'start');
+                } else {
+                    t.setAttribute('x', x);
+                }
                 t.setAttribute('y', y);
                 if (size) t.style.fontSize = size + 'px';
-                t.textContent = v;
+                t.textContent = str;
                 const grp = gEl(gid);
                 grp.appendChild(t);
                 if (max && t.getComputedTextLength() > max) {
@@ -1702,11 +1710,11 @@
                 gEl('ats_o1').textContent = '';
                 gEl('ats_o2').textContent = '';
                 svgTxt('ats_o1', 130, 264, gVal('ats_e_nom'), 490);
-                svgTxt('ats_o1', 250, 296, gVal('ats_e_num'), 230, 14);
+                svgTxt('ats_o1', 250, 296, gVal('ats_e_num'), 230, 15);
                 svgTxt('ats_o1', 128, 316, gVal('ats_e_rs'), 480);
                 svgTxt('ats_o1', 100, 338, gVal('ats_e_adr'), 545);
                 svgTxt('ats_o1', 140, 426, gVal('ats_s_nom'), 480);
-                svgTxt('ats_o1', 250, 463, gVal('ats_s_num'), 230, 14);
+                svgTxt('ats_o1', 250, 463, gVal('ats_s_num'), 230, 15);
                 svgDate(88, 488, gVal('ats_s_ne'));
                 svgTxt('ats_o1', 245, 489, gVal('ats_s_lieu'), 220);
                 svgTxt('ats_o1', 100, 512, gVal('ats_s_adr'), 545);
