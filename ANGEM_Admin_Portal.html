@@ -1337,14 +1337,21 @@
                     const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
                     return m ? `${m[3]}/${m[2]}/${m[1]}` : s;
                 };
-                const empHireSlash = escapeHtml(hireSource ? toSlashDate(hireSource) : '....../....../......');
+                const wcMonths = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+                const toArMonthDate = (v) => {
+                    const s = String(v || '').trim();
+                    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                    if (!m) return s;
+                    const mi = parseInt(m[2], 10) - 1;
+                    return `${m[3]} ${wcMonths[mi] || m[2]} ${m[1]}`;
+                };
+                const empHireAr = escapeHtml(hireSource ? toArMonthDate(hireSource) : '....../....../......');
                 const birthDateRaw = (empProfile && empProfile.birthDate) || r.birthDate || '';
                 const birthPlaceRaw = (empProfile && empProfile.birthPlace) || r.birthPlace || '';
                 const empBirthStr = birthDateRaw
                     ? `${escapeHtml(toSlashDate(birthDateRaw))}${birthPlaceRaw ? ` ، ${escapeHtml(birthPlaceRaw)}` : ''}`
                     : (birthPlaceRaw ? `....../....../...... ، ${escapeHtml(birthPlaceRaw)}` : '....../....../...... ، ..................');
                 const wcRef = r.refNumber ? escapeHtml(r.refNumber) : `.......... / أ.و.ت.ق.م / ${new Date().getFullYear()}`;
-                const wcMonths = ['جانفي', 'فيفري', 'مارس', 'أفريل', 'ماي', 'جوان', 'جويلية', 'أوت', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
                 const nowDt = new Date();
                 const wcDateStr = `${String(nowDt.getDate()).padStart(2, '0')} ${wcMonths[nowDt.getMonth()]} ${nowDt.getFullYear()}`;
                 document.getElementById('a4Sheet').innerHTML = `
@@ -1363,12 +1370,6 @@
                                 الفرع الجهوي تيارت<br>
                                 <strong>الوكالة الولائية تيسمسيلت</strong>
                             </div>
-                            <div class="wc-bi-fr">
-                                Agence Nationale<br>
-                                de Gestion du Micro Crédit<br>
-                                Antenne Régionale de Tiaret<br>
-                                Direction de Wilaya de Tissemsilt
-                            </div>
                         </div>
                         <div class="wc-meta">
                             <span>رقم: ${wcRef}</span>
@@ -1378,7 +1379,7 @@
                         <p class="wc-intro">نحن الموقعون أدناه، الوكالة الوطنية لتسيير القرض المصغر الكائن مقرها حي 100 سكن وظيفي طريق حمادية تيسمسيلت</p>
                         <div class="wc-row"><span class="wc-lbl">نشهد أن السيد (ة) :</span><span class="wc-val"><strong>${empName}</strong></span></div>
                         <div class="wc-row"><span class="wc-lbl">تاريخ ومكان الإزدياد:</span><span class="wc-val">${empBirthStr}</span></div>
-                        <div class="wc-row"><span class="wc-lbl">يعمل (تعمل) على مستوى وكالتنا منذ تاريخ</span><span class="wc-val"><strong>${empHireSlash}</strong> &nbsp; إلى يومنا هذا</span></div>
+                        <div class="wc-row"><span class="wc-lbl">يعمل (تعمل) على مستوى وكالتنا منذ تاريخ</span><span class="wc-val"><strong>${empHireAr}</strong> &nbsp; إلى يومنا هذا</span></div>
                         <div class="wc-row"><span class="wc-lbl">ويشغل (تشغل) حاليا منصب:</span><span class="wc-val"><strong>${empJob}</strong></span></div>
                         <p class="wc-closing">سلمت هذه الشهادة للمعني بالأمر للإدلاء بها في حدود ما يسمح به القانون.</p>
                         <div class="wc-sig">
