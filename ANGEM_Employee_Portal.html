@@ -1273,6 +1273,35 @@
             setSubmitStatus('✓ تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'msg-ok');
             showToast('تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'ok');
             document.getElementById('notes').value = '';
+
+            // Fire-and-forget email notification to admin via server
+            user.getIdToken().then((idToken) => {
+                const detailParts = [
+                    certPurpose ? `الغرض: ${certPurpose}` : '',
+                    leaveSubType ? `نوع العطلة: ${leaveSubType}` : '',
+                    leaveDuration ? `المدة: ${leaveDuration}` : '',
+                    dateFrom ? `من: ${dateFrom}` : '',
+                    dateTo ? `إلى: ${dateTo}` : '',
+                    absenceType ? `نوع الغياب: ${absenceType}` : '',
+                    targetMonth ? `الشهر/السنة: ${targetMonth}` : '',
+                    notes ? `ملاحظة: ${notes}` : ''
+                ].filter(Boolean).join(' | ');
+                return fetch('/api/notify-request', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${idToken}`
+                    },
+                    body: JSON.stringify({
+                        requestId: reqRef.id,
+                        docType,
+                        fullName: identity.fullName,
+                        matricule: identity.matricule,
+                        adminStructure: identity.adminStructure,
+                        details: detailParts
+                    })
+                });
+            }).catch(() => {});
         } catch (err) {
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : 'unknown';
