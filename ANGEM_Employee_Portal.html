@@ -1053,6 +1053,7 @@
         setSubmitStatus('جاري التحقق من الحساب وإرسال الطلب...', 'msg-warn');
 
         let failStage = 'request';
+        let reqDiagSnapshot = '';
         try {
             let user = auth.currentUser;
             if (!user) user = await signInWithGoogle();
@@ -1233,6 +1234,7 @@
                 createdAt: serverTimestamp()
             };
 
+            reqDiagSnapshot = ` [t=${docType.slice(0,8)}, h=${identity.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}, o=${absDateOut || '-'}/${absTimeOut || '-'}, i=${absDateIn || '-'}/${absTimeIn || '-'}]`;
             const batch = writeBatch(db);
             batch.update(empRef, empUpdatePayload);
             batch.set(reqRef, reqPayload);
@@ -1254,10 +1256,7 @@
         } catch (err) {
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : 'unknown';
-            let diag = '';
-            if (code === 'permission-denied' && (failStage === 'req_create' || failStage === 'req_batch')) {
-                diag = ` [t=${docType.slice(0,8)}, h=${identity.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}, o=${absDateOut || '-'}/${absTimeOut || '-'}, i=${absDateIn || '-'}/${absTimeIn || '-'}]`;
-            }
+            const diag = (code === 'permission-denied' && (failStage === 'req_create' || failStage === 'req_batch')) ? reqDiagSnapshot : '';
             const msgText = code === 'permission-denied'
                 ? ((failStage === 'claim' || failStage === 'profile')
                     ? `تعذر تفعيل الحساب [${failStage} / ${code}]: تأكد أن الرقم الوظيفي غير مرتبط بحساب آخر وأن بريدك مفعّل في القائمة الرسمية.`
