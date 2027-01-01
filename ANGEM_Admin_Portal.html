@@ -618,7 +618,8 @@
                 <label style="font-size:12px; font-weight:700;">العنوان</label>
                 <input type="text" id="editEmpAddress" maxlength="200">
             </div>
-            <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="saveEmpModal()">💾 حفظ التعديلات</button>
+            <button type="button" id="saveEmpBtn" class="btn btn-primary" style="margin-top:8px;" onclick="saveEmpModal()">💾 حفظ التعديلات</button>
+            <div id="empModalStatus" style="display:none; font-size:12.5px; font-weight:700; padding:8px 10px; border-radius:8px; text-align:center;"></div>
         </div>
     </div>
 </div>
@@ -2240,6 +2241,8 @@
         document.getElementById('editEmpSsn').value = emp.socialSecurityNo || '';
         document.getElementById('editEmpPhone').value = emp.empPhone || '';
         document.getElementById('editEmpAddress').value = emp.empAddress || '';
+        const stEl = document.getElementById('empModalStatus');
+        if (stEl) { stEl.style.display = 'none'; stEl.textContent = ''; }
         document.getElementById('empModal').classList.remove('hidden');
     }
 
@@ -2250,6 +2253,16 @@
         const oldMatricule = document.getElementById('editEmpOldMatricule').value.trim();
         if (!UID_RE.test(String(uid || ''))) return;
 
+        const stEl = document.getElementById('empModalStatus');
+        const setModalStatus = (msg, isErr = true) => {
+            if (!stEl) return;
+            stEl.style.display = 'block';
+            stEl.style.background = isErr ? '#fef2f2' : '#f0fdf4';
+            stEl.style.color = isErr ? '#b91c1c' : '#15803d';
+            stEl.style.border = isErr ? '1px solid #fecaca' : '1px solid #bbf7d0';
+            stEl.textContent = msg;
+        };
+
         const matricule = document.getElementById('editEmpMatricule').value.trim();
         const fullName = document.getElementById('editEmpFullName').value.trim();
         const jobTitle = document.getElementById('editEmpJobTitle').value.trim();
@@ -2258,15 +2271,27 @@
         const ssnVal = document.getElementById('editEmpSsn').value.trim().slice(0, 32);
 
         if (!MATRICULE_RE.test(matricule) || !fullName || !jobTitle) {
-            showToast('الرقم الوظيفي الصالح والاسم والمنصب حقول مطلوبة.', 'warn');
+            const msg = 'الرقم الوظيفي الصالح والاسم والمنصب حقول مطلوبة.';
+            setModalStatus(msg);
+            showToast(msg, 'warn');
             return;
         }
         if (hireRaw && !DATE_RE.test(hireRaw)) {
-            showToast('تاريخ التوظيف غير صالح.', 'warn');
+            const msg = 'تاريخ التوظيف غير صالح.';
+            setModalStatus(msg);
+            showToast(msg, 'warn');
             return;
         }
         if (!SSN_RE.test(ssnVal)) {
-            showToast('صيغة رقم الضمان الاجتماعي غير صالحة.', 'warn');
+            const msg = 'صيغة رقم الضمان الاجتماعي غير صالحة (أرقام/أحرف إنجليزية ومسافات أو - فقط).';
+            setModalStatus(msg);
+            showToast(msg, 'warn');
+            return;
+        }
+        if (matricule !== oldMatricule && allClaims.some(c => c.matricule === matricule && c.ownerId !== uid)) {
+            const msg = `الرقم الوظيفي (${matricule}) محجوز مسبقاً لموظف آخر.`;
+            setModalStatus(msg);
+            showToast(msg, 'warn');
             return;
         }
 
@@ -2282,6 +2307,8 @@
             updatedAt: serverTimestamp()
         };
 
+        const btn = document.getElementById('saveEmpBtn');
+        if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
         try {
             if (oldMatricule && matricule !== oldMatricule) {
                 const batch = writeBatch(db);
@@ -2296,15 +2323,35 @@
             } else {
                 await updateDoc(doc(db, 'employees_directory', uid), updates);
             }
+
+            // Keep agency_roster in sync if this matricule is already in the official roster
+            const existingRoster = rosterByMatricule[matricule];
+            if (existingRoster) {
+                await setDoc(doc(db, 'agency_roster', matricule), {
+                    matricule,
+                    fullName: updates.fullName,
+                    jobTitle: updates.jobTitle,
+                    adminStructure: updates.adminStructure,
+                    hireDate: updates.hireDate,
+                    authorizedEmail: existingRoster.authorizedEmail || '',
+                    updatedAt: serverTimestamp()
+                });
+            }
+
             closeEmpModal();
             if (!rosterByMatricule[matricule]) {
-                showToast('تم تحديث ملف الموظف. تنبيه: أضف الرقم الوظيفي الجديد مع بريد الموظف إلى «القائمة الرسمية» ليتمكن من إرسال الطلبات.', 'warn');
+                showToast('تم تحديث ملف الموظف. تنبيه: أضف الرقم الوظيفي مع بريد الموظف إلى «القائمة الرسمية» ليتمكن من إرسال الطلبات.', 'warn');
             } else {
-                showToast('تم تحديث ملف الموظف وقفل الرقم الوظيفي بنجاح.', 'ok');
+                showToast('تم تحديث ملف الموظف والقائمة الرسمية بنجاح.', 'ok');
             }
         } catch (err) {
             handleFirestoreError(err, OperationType.UPDATE, 'employees_directory/' + uid);
-            showToast('تعذر حفظ التعديلات (تأكد أن الرقم الجديد غير محجوز لموظف آخر).', 'err');
+            const code = err && err.code ? err.code : 'unknown';
+            const msg = `تعذر حفظ التعديلات [${code}]: ${err && err.message ? err.message : 'تحقق من الصلاحيات والبيانات.'}`;
+            setModalStatus(msg);
+            showToast(`تعذر حفظ التعديلات [${code}].`, 'err');
+        } finally {
+            if (btn) { btn.disabled = false; btn.textContent = '💾 حفظ التعديلات'; }
         }
     }
 
