@@ -643,7 +643,7 @@
 
 <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
     import {
         initializeFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
         collection, query, orderBy, limit, onSnapshot, writeBatch, serverTimestamp
@@ -806,16 +806,28 @@
         return Boolean(user && String(user.email || '').toLowerCase() === ADMIN_EMAIL && user.emailVerified === true);
     }
 
+    getRedirectResult(auth).catch((err) => {
+        const code = err && err.code ? err.code : '';
+        if (code) showToast(`تعذر إكمال تسجيل الدخول (${code}).`, 'warn');
+    });
+
     async function handleAdminAuth() {
         if (currentUser) {
             await signOut(auth);
             showToast('تم تسجيل الخروج.', 'ok');
             return;
         }
+        const provider = new GoogleAuthProvider();
         try {
-            await signInWithPopup(auth, new GoogleAuthProvider());
+            await signInWithPopup(auth, provider);
         } catch (err) {
             const code = err && err.code ? err.code : '';
+            if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+                try {
+                    await signInWithRedirect(auth, provider);
+                    return;
+                } catch (_) {}
+            }
             if (
                 code === 'auth/popup-blocked' ||
                 code === 'auth/popup-closed-by-user' ||
@@ -824,7 +836,7 @@
             ) {
                 if (webviewBanner) webviewBanner.classList.remove('hidden');
             }
-            showToast('تعذر إكمال تسجيل الدخول. جرّب فتح الصفحة في نافذة مستقلة.', 'warn');
+            showToast(`تعذر إكمال تسجيل الدخول${code ? ` (${code})` : ''}. جرّب فتح الصفحة في نافذة مستقلة.`, 'warn');
         }
     }
 
