@@ -267,7 +267,7 @@ service cloud.firestore {
         && matchesRosterFields(data)
         && (
           get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.get('hireDate', '') != ''
-          || areImmutableFieldsUnchanged(['hireDate'])
+          || data.get('hireDate', '') == resource.data.get('hireDate', '')
         )
         && (
           !data.diff(resource.data).affectedKeys().hasAny(['lastRequestAt', 'lastRequestId'])

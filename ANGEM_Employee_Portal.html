@@ -1085,17 +1085,20 @@
 
             failStage = 'emp_update';
             const reqRef = doc(collection(db, 'hr_requests'));
-            await withTimeout(updateDoc(empRef, {
+            const empUpdatePayload = {
                 fullName: identity.fullName,
                 jobTitle: identity.jobTitle,
                 adminStructure: identity.adminStructure,
-                hireDate: identity.hireDate,
                 empAddress,
                 empPhone,
                 updatedAt: serverTimestamp(),
                 lastRequestAt: serverTimestamp(),
                 lastRequestId: reqRef.id
-            }));
+            };
+            if (latestRoster.hireDate && latestRoster.hireDate !== (existing.hireDate || '')) {
+                empUpdatePayload.hireDate = latestRoster.hireDate;
+            }
+            await withTimeout(updateDoc(empRef, empUpdatePayload));
 
             failStage = 'req_create';
             // adminReply and refNumber are intentionally omitted on create (admin-only fields).
