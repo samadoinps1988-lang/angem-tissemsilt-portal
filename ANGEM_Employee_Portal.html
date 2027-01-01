@@ -1083,6 +1083,27 @@
                 hireDate: latestRoster.hireDate || existing.hireDate || ''
             };
 
+            const claimRef = doc(db, 'matricule_claims', existing.matricule);
+            let hasOwnClaim = false;
+            try {
+                const cSnap = await withTimeout(getDoc(claimRef));
+                hasOwnClaim = cSnap.exists() && cSnap.data().ownerId === user.uid;
+            } catch (claimReadErr) {
+                if (claimReadErr && claimReadErr.code === 'permission-denied') {
+                    setSubmitStatus('الرقم الوظيفي مرتبط بحساب Google آخر. يُرجى مراجعة الإدارة لاستخدام «فك القفل».', 'msg-err');
+                    showToast('الرقم الوظيفي مرتبط بحساب Google آخر. يُرجى مراجعة الإدارة.', 'err');
+                    return;
+                }
+            }
+            if (!hasOwnClaim) {
+                failStage = 'claim';
+                await withTimeout(setDoc(claimRef, {
+                    matricule: existing.matricule,
+                    ownerId: user.uid,
+                    createdAt: serverTimestamp()
+                }));
+            }
+
             failStage = 'emp_update';
             const reqRef = doc(collection(db, 'hr_requests'));
             const empUpdatePayload = {
