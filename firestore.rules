@@ -311,7 +311,7 @@ service cloud.firestore {
 
     function isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath) {
       let r = get(rosterPath).data;
-      let emp = get(empPath).data;
+      let emp = getAfter(empPath).data;
       return r.get('authorizedEmail', '') != ''
         && r.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower()
         && data.fullName == r.fullName
@@ -338,7 +338,7 @@ service cloud.firestore {
         && !('archivedAt' in data)
         && data.createdAt == request.time
         && exists(rosterPath)
-        && exists(empPath)
+        && existsAfter(empPath)
         && exists(claimPath)
         && isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath);
     }

@@ -1157,7 +1157,17 @@
                 }));
             }
 
-            failStage = 'emp_update';
+            if (existing.lastRequestAt && typeof existing.lastRequestAt.toMillis === 'function') {
+                const elapsedMs = Date.now() - existing.lastRequestAt.toMillis();
+                if (elapsedMs >= 0 && elapsedMs < 10500) {
+                    const waitSec = Math.ceil((10500 - elapsedMs) / 1000);
+                    setSubmitStatus(`يرجى الانتظار ${waitSec} ثوانٍ قبل إرسال طلب جديد.`, 'msg-warn');
+                    showToast(`يرجى الانتظار ${waitSec} ثوانٍ قبل إرسال طلب جديد.`, 'warn');
+                    return;
+                }
+            }
+
+            failStage = 'req_batch';
             const reqRef = doc(collection(db, 'hr_requests'));
             const empUpdatePayload = {
                 fullName: identity.fullName,
@@ -1174,9 +1184,7 @@
             if (latestRoster.hireDate && latestRoster.hireDate !== (existing.hireDate || '')) {
                 empUpdatePayload.hireDate = latestRoster.hireDate;
             }
-            await withTimeout(updateDoc(empRef, empUpdatePayload));
 
-            failStage = 'req_create';
             // adminReply and refNumber are intentionally omitted on create (admin-only fields).
             const reqPayload = {
                 ownerId: user.uid,
@@ -1207,9 +1215,19 @@
                 createdAt: serverTimestamp()
             };
 
-            await withTimeout(setDoc(reqRef, reqPayload));
+            const batch = writeBatch(db);
+            batch.update(empRef, empUpdatePayload);
+            batch.set(reqRef, reqPayload);
+            await withTimeout(batch.commit());
 
-            registeredProfile = Object.assign({}, existing, identity, { empAddress, empPhone });
+            registeredProfile = Object.assign({}, existing, identity, {
+                birthDate: empUpdatePayload.birthDate,
+                birthPlace: empUpdatePayload.birthPlace,
+                empAddress,
+                empPhone,
+                lastRequestAt: { toMillis: () => Date.now() },
+                lastRequestId: reqRef.id
+            });
             applyProfileFields(registeredProfile, true, true, '✓ تم التحقق من ملفك الوظيفي وإرسال الطلب.');
 
             setSubmitStatus('✓ تم إرسال طلبك بنجاح! سيظهر فوراً لدى الإدارة.', 'msg-ok');
@@ -1219,7 +1237,7 @@
             handleFirestoreError(err, OperationType.CREATE, 'hr_requests');
             const code = err && err.code ? err.code : 'unknown';
             let diag = '';
-            if (code === 'permission-denied' && failStage === 'req_create') {
+            if (code === 'permission-denied' && (failStage === 'req_create' || failStage === 'req_batch')) {
                 diag = ` [t=${docType.slice(0,8)}, h=${identity.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}, o=${absDateOut || '-'}/${absTimeOut || '-'}, i=${absDateIn || '-'}/${absTimeIn || '-'}]`;
             }
             const msgText = code === 'permission-denied'
