@@ -1054,6 +1054,8 @@
 
         let failStage = 'request';
         let reqDiagSnapshot = '';
+        let reqIdFull = '';
+        let reqKeysCount = 0;
         try {
             let user = auth.currentUser;
             if (!user) user = await signInWithGoogle();
@@ -1238,6 +1240,8 @@
                 ? Math.round((Date.now() - existing.lastRequestAt.toMillis()) / 1000)
                 : 'none';
             reqDiagSnapshot = ` [id=${reqRef.id.slice(0,5)}, t=${docType.slice(0,6)}, c=${hasOwnClaim ? 1 : 0}, ago=${lastReqAgo}s, rh=${latestRoster.hireDate || '-'}, eh=${existing.hireDate || '-'}, b=${birthDate || '-'}, s=${identity.socialSecurityNo || '-'}]`;
+            reqIdFull = reqRef.id;
+            reqKeysCount = Object.keys(reqPayload).length;
             failStage = 'emp_update';
             await withTimeout(updateDoc(empRef, empUpdatePayload));
 
@@ -1271,7 +1275,9 @@
                     ]);
                     const ed = eS && eS.exists() ? eS.data() : null;
                     const cd = cS && cS.exists() ? cS.data() : null;
-                    diag += ` {lr=${ed && ed.lastRequestId ? ed.lastRequestId.slice(0,5) : '-'}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}}`;
+                    const exactLr = (ed && ed.lastRequestId === reqIdFull) ? 1 : 0;
+                    const idOk = /^[A-Za-z0-9]{15,64}$/.test(reqIdFull) ? 1 : 0;
+                    diag += ` {exLr=${exactLr}, idOk=${idOk}, k=${reqKeysCount}, em=${ed ? ed.matricule : '-'}, cl=${cd && cd.ownerId === u.uid ? 1 : 0}}`;
                 } catch (_) {}
             }
             const msgText = code === 'permission-denied'
