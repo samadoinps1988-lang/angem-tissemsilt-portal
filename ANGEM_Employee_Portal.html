@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0D478A">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" type="image/png" href="/angem-icon-192.png">
     <title>بوابة الخدمات الإلكترونية للعمال - ANGEM تيسمسيلت</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -388,6 +391,7 @@
             <span id="connText">جاري الاتصال ببوابة الوكالة...</span>
         </span>
         <div class="header-actions">
+            <button type="button" id="installDesktopBtn" class="nav-link-btn hidden" onclick="installDesktopApp()">💻 تثبيت كبرنامج مكتبي</button>
             <a href="/admin" class="nav-link-btn">⚙️ فضاء الإدارة</a>
             <button type="button" id="authBtn" class="btn-lookup" style="background:#1e293b; font-size:11.5px; padding:6px 11px;" onclick="handleAuthClick()">
                 تسجيل الدخول بحساب Google
@@ -1410,6 +1414,31 @@
     window.sendRequest = sendRequest;
     window.handleAuthClick = handleAuthClick;
 
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('installDesktopBtn')?.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.getElementById('installDesktopBtn')?.classList.add('hidden');
+        showToast('تم تثبيت البرنامج على سطح المكتب بنجاح.', 'ok');
+    });
+    async function installDesktopApp() {
+        if (!deferredInstallPrompt) {
+            showToast('اضغط على أيقونة التثبيت في شريط عنوان المتصفح (Chrome / Edge).', 'warn');
+            return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+    }
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    window.installDesktopApp = installDesktopApp;
     setConnectionStatus();
 </script>
 </body>

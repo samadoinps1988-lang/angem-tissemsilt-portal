@@ -1,0 +1,28 @@
+{
+  "id": "/admin?source=pwa",
+  "name": "فضاء الإدارة — ANGEM تيسمسيلت",
+  "short_name": "ANGEM الإدارة",
+  "description": "لوحة تحكم الإدارة لمعالجة طلبات الموظفين وطباعة الوثائق الرسمية",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0D478A",
+  "icons": [
+    {
+      "src": "/angem-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/angem-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -18,7 +18,12 @@ const ROUTES = {
   '/ats-page1.jpg': { file: 'ats-page1.jpg', type: 'image/jpeg' },
   '/ats-page2.jpg': { file: 'ats-page2.jpg', type: 'image/jpeg' },
   '/drt-fr.jpg': { file: 'drt-fr.jpg', type: 'image/jpeg' },
-  '/drt-ar.jpg': { file: 'drt-ar.jpg', type: 'image/jpeg' }
+  '/drt-ar.jpg': { file: 'drt-ar.jpg', type: 'image/jpeg' },
+  '/manifest.webmanifest': { file: 'manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' },
+  '/admin-manifest.webmanifest': { file: 'admin-manifest.webmanifest', type: 'application/manifest+json; charset=utf-8' },
+  '/sw.js': { file: 'sw.js', type: 'application/javascript; charset=utf-8' },
+  '/angem-icon-192.png': { file: 'angem-icon-192.png', type: 'image/png' },
+  '/angem-icon-512.png': { file: 'angem-icon-512.png', type: 'image/png' }
 };
 
 const server = http.createServer((req, res) => {
