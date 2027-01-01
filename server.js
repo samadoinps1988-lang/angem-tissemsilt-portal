@@ -91,23 +91,68 @@ const server = http.createServer(async (req, res) => {
       }
 
       const body = await readJsonBody(req);
+      const resendKey = String(process.env.RESEND_API_KEY || '').trim();
       const webhookUrl = String(process.env.NOTIFY_WEBHOOK_URL || '').trim();
-      if (!webhookUrl) {
+
+      if (!resendKey && !webhookUrl) {
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ ok: true, sent: false, reason: 'webhook_not_configured' }));
+        res.end(JSON.stringify({ ok: true, sent: false, reason: 'email_not_configured' }));
+        return;
+      }
+
+      const docType = String(body.docType || '').slice(0, 120);
+      const fullName = String(body.fullName || '').slice(0, 120);
+      const matricule = String(body.matricule || '').slice(0, 32);
+      const adminStructure = String(body.adminStructure || '').slice(0, 150);
+      const employeeEmail = String(user.email || '').slice(0, 254);
+      const details = String(body.details || '').slice(0, 500);
+      const adminUrl = 'https://angem-tissemsilt-rh.cloud.run/admin';
+
+      if (resendKey) {
+        const subject = `طلب إداري جديد: ${docType} - ${fullName}`;
+        const text = [
+          'وصل طلب إداري جديد في بوابة الموظفين (ANGEM تيسمسيلت):',
+          '',
+          `• الموظف: ${fullName || '-'}`,
+          `• الرقم الوظيفي: ${matricule || '-'}`,
+          `• المصلحة/الهيكل: ${adminStructure || '-'}`,
+          `• نوع الطلب: ${docType || '-'}`,
+          details ? `• التفاصيل: ${details}` : '',
+          `• البريد الإلكتروني للموظف: ${employeeEmail || '-'}`,
+          '',
+          'افتح لوحة الإدارة للمعالجة والطباعة:',
+          adminUrl
+        ].filter((line) => line !== '').join('\n');
+
+        const resendResp = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${resendKey}`
+          },
+          body: JSON.stringify({
+            from: 'ANGEM Tissemsilt <onboarding@resend.dev>',
+            to: ['samadoinps1988@gmail.com'],
+            subject,
+            text
+          })
+        });
+
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: true, sent: resendResp.ok, provider: 'resend', status: resendResp.status }));
         return;
       }
 
       const payload = {
         to: 'samadoinps1988@gmail.com',
         requestId: String(body.requestId || '').slice(0, 64),
-        docType: String(body.docType || '').slice(0, 120),
-        fullName: String(body.fullName || '').slice(0, 120),
-        matricule: String(body.matricule || '').slice(0, 32),
-        adminStructure: String(body.adminStructure || '').slice(0, 150),
-        employeeEmail: String(user.email || '').slice(0, 254),
-        details: String(body.details || '').slice(0, 500),
-        adminUrl: 'https://angem-tissemsilt-rh.cloud.run/admin'
+        docType,
+        fullName,
+        matricule,
+        adminStructure,
+        employeeEmail,
+        details,
+        adminUrl
       };
 
       const hookResp = await fetch(webhookUrl, {
@@ -118,7 +163,7 @@ const server = http.createServer(async (req, res) => {
       });
 
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: true, sent: hookResp.ok, status: hookResp.status }));
+      res.end(JSON.stringify({ ok: true, sent: hookResp.ok, provider: 'webhook', status: hookResp.status }));
     } catch (e) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: 'notify_failed' }));
