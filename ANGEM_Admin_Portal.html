@@ -306,7 +306,8 @@
             @page { size: A4 portrait; margin: 8mm; }
             body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .topbar, .page, .toast, .modal-toolbar, .doc-edit-hint, .ats-editor { display: none !important; }
-            .modal-backdrop { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+            .modal-backdrop:not(.hidden) { position: static !important; background: #fff !important; padding: 0 !important; display: block !important; }
+            .modal-backdrop.hidden { display: none !important; }
             .modal-panel { box-shadow: none !important; max-width: none !important; border-radius: 0 !important; }
             .print-sheet-wrap { background: #fff !important; padding: 0 !important; }
             .a4-sheet { width: 100% !important; min-height: auto !important; box-shadow: none !important; padding: 6mm 8mm !important; }
@@ -1002,6 +1003,11 @@
         details.push(`<div><span class="lbl">تاريخ الطلب:</span>${escapeHtml(formatDateAr(r.createdAt))}</div>`);
         if (r.archived && r.archivedAt) details.push(`<div><span class="lbl">تاريخ الأرشفة:</span>${escapeHtml(formatDateAr(r.archivedAt))}</div>`);
         if (r.hireDate) details.push(`<div><span class="lbl">تاريخ التوظيف:</span>${escapeHtml(formatDateAr(r.hireDate))}</div>`);
+        if (r.socialSecurityNo) details.push(`<div><span class="lbl">رقم الضمان الاجتماعي:</span>${escapeHtml(r.socialSecurityNo)}</div>`);
+        if (r.birthDate || r.birthPlace) {
+            const bStr = [r.birthDate ? formatDateAr(r.birthDate) : '', r.birthPlace || ''].filter(Boolean).join(' — ');
+            details.push(`<div><span class="lbl">تاريخ ومكان الازدياد:</span>${escapeHtml(bStr)}</div>`);
+        }
         if (r.empPhone) details.push(`<div><span class="lbl">الهاتف:</span>${escapeHtml(r.empPhone)}</div>`);
         if (r.empAddress) details.push(`<div><span class="lbl">العنوان:</span>${escapeHtml(r.empAddress)}</div>`);
         if (r.docType && r.docType.includes('شهادة عمل') && r.certPurpose) details.push(`<div><span class="lbl">الغرض:</span>${escapeHtml(r.certPurpose)}</div>`);
@@ -1406,7 +1412,7 @@
                 const birthDateRaw = (empProfile && empProfile.birthDate) || (official && official.birthDate) || r.birthDate || '';
                 const birthPlaceRaw = (empProfile && empProfile.birthPlace) || (official && official.birthPlace) || r.birthPlace || '';
                 const empBirthStr = birthDateRaw
-                    ? `${escapeHtml(toSlashDate(birthDateRaw))}${birthPlaceRaw ? ` ، ${escapeHtml(birthPlaceRaw)}` : ''}`
+                    ? `${escapeHtml(toArMonthDate(birthDateRaw))}${birthPlaceRaw ? ` ، ${escapeHtml(birthPlaceRaw)}` : ''}`
                     : (birthPlaceRaw ? `....../....../...... ، ${escapeHtml(birthPlaceRaw)}` : '....../....../...... ، ..................');
                 const wcRef = r.refNumber ? escapeHtml(r.refNumber) : `.......... / أ.و.ت.ق.م / ${new Date().getFullYear()}`;
                 const nowDt = new Date();
