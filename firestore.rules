@@ -135,8 +135,7 @@ service cloud.firestore {
       return exists(rosterPath) && isRosterEmailMatch(rosterPath);
     }
 
-    function matchesRosterFields(data) {
-      let r = get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data;
+    function matchesRosterData(r, data) {
       return data.fullName == r.fullName
         && data.jobTitle == r.jobTitle
         && data.adminStructure == r.adminStructure
@@ -144,6 +143,11 @@ service cloud.firestore {
           r.get('hireDate', '') == ''
           || data.get('hireDate', '') == r.get('hireDate', '')
         );
+    }
+
+    function matchesRosterFields(data) {
+      let r = get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data;
+      return matchesRosterData(r, data);
     }
 
     function isValidEmployee(data) {
@@ -265,6 +269,8 @@ service cloud.firestore {
     }
 
     function isValidEmployeeOwnerUpdate(uid, data) {
+      let rosterPath = /databases/$(database)/documents/agency_roster/$(data.matricule);
+      let r = get(rosterPath).data;
       return isOwner(uid)
         && isValidEmployee(data)
         && areImmutableFieldsUnchanged(['ownerId', 'matricule', 'socialSecurityNo'])
@@ -273,10 +279,11 @@ service cloud.firestore {
           'birthDate', 'birthPlace', 'empAddress', 'empPhone', 'updatedAt', 'lastRequestAt', 'lastRequestId'
         ])
         && data.updatedAt == request.time
-        && isAllowedByRoster(data.matricule)
-        && matchesRosterFields(data)
+        && r.get('authorizedEmail', '') != ''
+        && r.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower()
+        && matchesRosterData(r, data)
         && (
-          get(/databases/$(database)/documents/agency_roster/$(data.matricule)).data.get('hireDate', '') != ''
+          r.get('hireDate', '') != ''
           || data.get('hireDate', '') == resource.data.get('hireDate', '')
         )
         && (
@@ -337,9 +344,6 @@ service cloud.firestore {
         && !('archived' in data)
         && !('archivedAt' in data)
         && data.createdAt == request.time
-        && exists(rosterPath)
-        && existsAfter(empPath)
-        && exists(claimPath)
         && isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath);
     }
 
