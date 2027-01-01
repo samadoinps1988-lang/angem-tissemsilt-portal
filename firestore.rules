@@ -318,7 +318,7 @@ service cloud.firestore {
 
     function isValidRequestLinks(requestId, data, rosterPath, empPath, claimPath) {
       let r = get(rosterPath).data;
-      let emp = getAfter(empPath).data;
+      let emp = get(empPath).data;
       return r.get('authorizedEmail', '') != ''
         && r.get('authorizedEmail', '').lower() == request.auth.token.get('email', '').lower()
         && data.fullName == r.fullName
